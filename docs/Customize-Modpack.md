@@ -1,41 +1,45 @@
-# Customize your Ready or Not modpack
+# Customize a Ready or Not modpack
 
-The [recommended recipe](../examples/recommended.json) is a personal selection by [Skatanic6996](https://github.com/Skatanic6996). Use it as a starting point or create your own modpack. Keep a separate copy of each revision and its source ZIPs so you can reapply it later.
+A recipe lists the mods, their required ZIPs, and which mods the app selects by default. The [recommended recipe](../examples/recommended.json) is Skatanic6996's own list. Keep each finished manifest with its ZIPs so you can reinstall that revision.
 
-## Try the isolated example
+## Test with the demo
 
-1. Run [New-DemoCatalog.ps1](../scripts/New-DemoCatalog.ps1) with PowerShell 7. It creates three categories, a multipart package, a shared dependency, an alternative map that conflicts with the recommended map, and a voice ZIP.
-2. In the app, set the game folder to the reported `FakeGame` and open the reported `Manifest`.
-3. Select **Recommended pack**. The required shared files appear automatically. Switch to **Choose manually** and try the alternative map. Deselect the recommended map to resolve the conflict.
-4. Install and check `ReadyOrNot/Content/Paks/~mods` and `ReadyOrNot/Content/VO_MOD` under the fake game. You can use **Remove modpack** to remove the files the example installed.
+1. In PowerShell 7, run [scripts/New-DemoCatalog.ps1](../scripts/New-DemoCatalog.ps1).
+2. Set the game folder to the printed `FakeGame` path and open the printed `Manifest`.
+3. Select **Recommended pack** to see the shared dependency. Switch to **Choose manually** and select the alternative map to see the conflict. Clear one of the maps before installing.
+4. Install and check `ReadyOrNot/Content/Paks/~mods` and `ReadyOrNot/Content/VO_MOD` under the fake game. Use **Remove modpack** to remove the installed test files.
 
-The [small recipe](../examples/manifest.json) shows the editable schema. The script fills the SHA-256 fields and writes the actual manifest the app opens.
+The [demo recipe](../examples/manifest.json) uses the same format as the personal recipe. The script generates its ZIPs and hashes.
 
-## Build the personal recommended pack
+## Build a catalog
 
-1. Download the files for your game version from the **Files** tabs below. Keep original source archives separate from your working ZIPs. Use the mod authors' installation notes to confirm layout and dependencies.
-2. Put the normalized ZIPs in a dedicated directory with the names listed below. For `target: paks` put the mod's `.pak`, `.utoc`, `.ucas` or `.sig` files directly at the root of the ZIP. For `target: voice` keep `VO_MOD` at the root of the ZIP and retain the audio subfolders. The manager writes these under `ReadyOrNot/Content/VO_MOD`.
-3. For More Slots, choose one variant. RE9 Clatter Carbine requires EAA, including both Blueprints and Assets. Attachment Library also needs both parts. Keep each part in the corresponding ZIP. Check the requirement pages for extras such as scope packs and for differences between game builds.
-4. Copy the recipe if you want to change the selection. Remove or replace mod records and update their IDs in `recommended`, `requires` and `conflicts` as needed. Set `version` to your downloaded version once known. The sources are listed by mod page while local manifests pin the exact archive bytes by SHA-256.
-5. From the extracted release directory, run:
+1. Get the files for your game version from the mod authors. Keep their original archives separately.
+2. Prepare the ZIPs with the names in the recipe. For `paks`, put `.pak`, `.utoc`, `.ucas` or `.sig` files at the ZIP root. For `voice`, keep the `VO_MOD` directory and its subfolders at the ZIP root.
+3. Check multipart requirements. Clatter Carbine requires EAA with both Blueprints and Assets. Attachment Library also has two required parts. For More Slots, choose one variant. Check the authors' pages for game-version requirements and extras such as scope packs.
+4. To change the selection, edit a copy of the recipe. Update the IDs in `recommended`, `requires` and `conflicts` when adding or removing mods. Set `version` to the version you downloaded.
+5. Run this from the extracted ZIP or repository root:
 
 ~~~powershell
 .\scripts\Build-LocalCatalog.ps1 -Recipe .\examples\recommended.json -ArchiveDirectory .\MyArchives -Revision my-pack-1
 ~~~
 
-Use the same command from the source tree. The command lists missing ZIPs and writes `MyArchives/manifest.json` only after every package in your recipe is present. Open that manifest in the app. For a smaller profile, remove unused records from your copy of the recipe or start with the small example above.
+The script reports missing files before writing `MyArchives/manifest.json`. It records the SHA-256 hash of each local ZIP. Open that manifest in the app.
 
-## Edit the catalog
+## Catalog fields
 
-- `category` is `weapons`, `maps` or `other`. Old catalogs without a category appear in Other mods. `group` can describe a narrower kind.
-- `recommended` is the list of mod IDs checked by the author. `requires` adds IDs automatically and `conflicts` blocks combinations. A map can depend on a mod from another category.
-- `packages` lists every required archive for one mod. Each package has an archive filename, target, and generated SHA-256. Legacy flat `archive` and `sha256` are still read as one Paks package.
-- `nameUk`, `descriptionUk` and `coopUk` supply Ukrainian text. When a translation is absent, the default catalog text is shown.
-- To reapply an earlier set, open its saved manifest and restore its matching ZIPs in that catalog directory. Install its selection.
+| Field | Use |
+| --- | --- |
+| `category`, `group` | Choose `weapons`, `maps` or `other` as the category. Use `group` for an optional label. Older entries without a category appear under Other mods. |
+| `recommended` | Mod IDs selected by default. |
+| `requires`, `conflicts` | Required and incompatible mod IDs. Dependencies can cross categories. |
+| `packages` | All required ZIPs for a mod. Each entry records a filename, target and generated SHA-256. Legacy `archive` and `sha256` fields describe a single Paks package. |
+| `nameUk`, `descriptionUk`, `coopUk` | Optional Ukrainian text. The app uses the default catalog text when a translation is missing. |
+
+To reinstall an earlier revision, open its saved manifest with the matching ZIPs.
 
 ## Personal recommended selection
 
-These source pages are provided so you can get the authors’ files yourself. Confirm the selected versions in your co-op lobby before sharing a revision.
+Check the selected mod versions together in co-op before sharing a revision.
 
 ### Weapons
 
@@ -77,4 +81,3 @@ These source pages are provided so you can get the authors’ files yourself. Co
 | [WeaponAttachmentsLoader](https://www.nexusmods.com/readyornot/mods/6922?tab=files) | Libraries / loaders | `6922.zip` |
 | [Attachment Library](https://www.nexusmods.com/readyornot/mods/6599?tab=files) | Libraries / loaders | `6599-part-1.zip`, `6599-part-2.zip` |
 | [Realistic Civilian Behavior](https://www.nexusmods.com/readyornot/mods/6942?tab=files) | Gameplay / AI | `6942.zip` |
-

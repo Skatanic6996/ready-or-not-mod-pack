@@ -1,21 +1,27 @@
 # AGENTS.md
 
-## Project
+Windows x64 desktop app for Ready or Not, written in C# and WPF on .NET 10.
 
-Ready or Not Modpack Manager is a .NET 10 WPF application for Windows x64. The public repository and releases are at https://github.com/Skatanic6996/ready-or-not-mod-pack. The personal recommended configuration is `examples/recommended.json`; the lightweight schema and installer fixture is `examples/manifest.json`.
+## Repository
 
-## Work on the repository
+- App and installer: `src/RonModpack`.
+- Catalog and release scripts: `scripts`.
+- Catalog guide: `docs/Customize-Modpack.md`.
+- Recipes: `examples/manifest.json` (demo) and `examples/recommended.json` (Skatanic6996's selection).
 
-- UI and installer code are in `src/RonModpack`. Catalog generation and release packaging are in `scripts`; user instructions are in `docs/Customize-Modpack.md`.
-- Build with `dotnet build src/RonModpack/RonModpack.csproj -c Release`. For a portable build use `dotnet publish src/RonModpack/RonModpack.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true`.
-- Exercise changes on Windows using `pwsh -File scripts/New-DemoCatalog.ps1` and the emitted `FakeGame` and `Manifest`. The checked-in recipes are inputs to the build script. Generated manifests contain the SHA-256 values.
-- Preserve compatibility with flat `archive` and `sha256` entries. For multiple required archives use `packages`. Use existing categories and target names unless the change requires expanding them.
+## Build and test
 
-## Work with a player's local modpack
+~~~powershell
+dotnet build src/RonModpack/RonModpack.csproj -c Release
+pwsh -File scripts/New-DemoCatalog.ps1
+~~~
 
-1. Locate the catalog revision and the Steam library specified by the player. Keep a copy of the current manifest and its input archives.
-2. Inspect each mod’s version, dependency IDs, archive layout and intended target. Check file requirements on the author’s page, especially for multipart mods. Keep source archives and credentials out of the repository and release artifacts.
-3. Edit a copy of the catalog or recipe. Build hashes from the actual ZIPs with `Build-LocalCatalog.ps1`. The accepted targets are `paks` and `voice`; voice packs preserve their `VO_MOD` tree.
-4. Verify the recommended and manual selections, missing parts, conflicts, disk estimate and install/remove behaviour with the fixture before applying changes to the player's game. Show which catalog revision and packages will change. Use the manager’s managed install/remove to apply authorized changes.
-5. Preserve manual mods, saves and unrelated files. Keep distributions as source links and metadata unless you have the right to distribute the mod files.
+Run installer tests with the `FakeGame` and `Manifest` paths printed by the script. Check both selection modes, required parts, conflicts, disk estimates, and install/remove behaviour. See the README for the portable publish command.
 
+## Edit a local catalog
+
+1. Use the player's chosen catalog and Steam library. Keep the current manifest and its ZIPs.
+2. Check the version, dependencies, archive layout and target for each mod. Check the author's file requirements for multipart downloads.
+3. Edit a copy of the recipe. Use `scripts/Build-LocalCatalog.ps1` to generate SHA-256 values from the ZIPs. Use `packages` for multiple required archives. Preserve support for legacy `archive` and `sha256`.
+4. Use `paks` for Paks packages and `voice` for ZIPs with a `VO_MOD` tree. Verify the selected revision and test it with the demo before touching the player's game folder.
+5. Use the app's managed install/remove for authorized changes. Preserve manual mods, saves, and unrelated files. Keep credentials and local archives out of commits. Distribute mod files only with the author's permission.
