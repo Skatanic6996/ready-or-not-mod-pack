@@ -2,7 +2,7 @@
 
 A recipe lists the mods, their required ZIPs, and which mods the app selects by default. The [recommended recipe](../examples/recommended.json) is Skatanic6996's own list. Keep each finished manifest with its ZIPs so you can reinstall that revision.
 
-For the bundled recommendation, use **Nexus** to get the files and **ⓘ** for the ZIP naming pattern. Put the ZIPs in `ModArchives` next to the executable or choose **ZIP folder**. The app computes hashes from those files at install time. Use the builder below to share a manifest with pinned filenames and hashes.
+For the bundled recommendation, **Download and install** opens Nexus and imports completed browser downloads into `ModArchives` or the selected **ZIP folder**. Each missing file requires confirmation on Nexus Free. Use **Choose file** in the queue if the archive name cannot be matched. Alternatively, **ⓘ** shows the naming pattern for ZIPs you prepare yourself. The app computes hashes from those files at install time. Use the builder below to share a manifest with pinned filenames and hashes.
 
 ## Choose a manifest
 

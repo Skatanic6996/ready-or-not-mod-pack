@@ -7,12 +7,16 @@ Skatanic6996 | https://github.com/Skatanic6996
 3. The app opens manifest.json beside the executable or in Catalogs when
    available. Otherwise it opens the built-in catalog. Use Catalog folder
    to list manifests from another directory.
-   For the built-in catalog, use Nexus for the source files and the
-   information button for the ZIP naming pattern (e.g. 9027-v1.2.3.zip).
-   Put prepared ZIPs in ModArchives
-   or choose ZIP folder.
 4. Close the game. Choose a recommended pack or use Next and Back to pick
-   mods by category. Click Install selected on the last page.
+   mods by category. Click Download and install if files are missing.
+5. Sign in to Nexus in your browser if needed. Click Manual Download and
+   Slow Download for the requested files. The app watches Downloads,
+   prepares the archives and installs when all of them are ready.
+   If your browser saves elsewhere, use Downloads folder in the queue.
+   Choose file lets you select an archive directly.
+
+Already have prepared ZIPs? Put them in ModArchives or select ZIP folder.
+The information button shows the expected filenames.
 
 To test with a separate game folder, run scripts/New-DemoCatalog.ps1
 in PowerShell 7 and use the FakeGame and Manifest paths it prints.

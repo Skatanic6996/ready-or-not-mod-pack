@@ -271,6 +271,51 @@ namespace RonModpack
             }
         }
 
+        internal static string? ImportEntryName(string name, ModPackage package)
+        {
+            var key = name.Replace('\\', '/');
+            if (key.StartsWith("./", StringComparison.Ordinal))
+            {
+                key = key[2..];
+            }
+            var parts = key.Split('/');
+            if (!parts.All(IsSafeName))
+            {
+                throw new InvalidDataException(UiText.Get("PackagePath", name));
+            }
+            if (Path.GetExtension(key).ToLowerInvariant() is ".txt" or ".md" or ".pdf" or ".png" or ".jpg" or ".jpeg" ||
+                parts[^1].Equals("LICENSE", StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+            if (package.Target != "voice" && IsPackageFile(parts[^1]))
+            {
+                return parts[^1];
+            }
+            var voiceRoot = Array.FindIndex(parts, part => part.Equals("VO_MOD", StringComparison.OrdinalIgnoreCase));
+            if (package.Target == "voice" && voiceRoot >= 0)
+            {
+                key = string.Join('/', parts.Skip(voiceRoot));
+                if (IsVoicePath(key, directory: false))
+                {
+                    return key;
+                }
+            }
+            throw new InvalidDataException(UiText.Get("PackagePath", name));
+        }
+
+        internal static void ValidateImportedArchive(ZipArchive archive, ModPackage package)
+        {
+            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var (entry, key) in PackageEntries(archive, package))
+            {
+                if (!names.Add(key))
+                {
+                    throw new InvalidDataException(UiText.Get("PackagePath", entry.FullName));
+                }
+            }
+        }
+
         private static string TargetPath(string content, string key) => key.StartsWith("VO_MOD/", StringComparison.OrdinalIgnoreCase)
             ? Path.Combine(content, key)
             : Path.Combine(content, "Paks", "~mods", key);
@@ -349,7 +394,7 @@ namespace RonModpack
             }
         }
 
-        private static void EnsureGameClosed()
+        internal static void EnsureGameClosed()
         {
             var processes = Process.GetProcesses();
             try

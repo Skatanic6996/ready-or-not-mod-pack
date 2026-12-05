@@ -447,6 +447,7 @@ namespace RonModpack
             }
 
             InstallButton.IsEnabled = false;
+            InstallButton.Content = UiText.Get(RecommendedMode.IsChecked == true ? "InstallRecommended" : "Install");
             DiskStatus.Text = "";
             archiveMatches.Clear();
             try
@@ -520,10 +521,6 @@ namespace RonModpack
             if (missing > 0)
             {
                 Status.Text += UiText.Get(bundledCatalog ? "BundledMissingArchives" : "MissingArchives", missing);
-                if (bundledCatalog)
-                {
-                    DiskStatus.Text = UiText.Get("BundledPackHint");
-                }
             }
             if (plan.Conflicts.Count > 0)
             {
@@ -533,8 +530,18 @@ namespace RonModpack
             {
                 Status.Text += UiText.Get("AmbiguousArchives", ambiguous);
             }
-            if (plan.Mods.Count == 0 || missing > 0 || ambiguous > 0 || plan.Conflicts.Count > 0)
+            if (plan.Mods.Count == 0 || ambiguous > 0 || plan.Conflicts.Count > 0)
             {
+                return;
+            }
+            if (missing > 0)
+            {
+                if (bundledCatalog && MissingNexusDownloads(plan).Count == missing)
+                {
+                    InstallButton.Content = UiText.Get("DownloadAndInstall");
+                    InstallButton.IsEnabled = SteamGame.IsGameDirectory(GamePath.Text.Trim());
+                    DiskStatus.Text = UiText.Get(InstallButton.IsEnabled ? "DownloadReady" : "SelectGame");
+                }
                 return;
             }
             try
@@ -556,11 +563,39 @@ namespace RonModpack
 
         private async void InstallClick(object sender, RoutedEventArgs e)
         {
+            ShowSelection();
             var plan = PlanSelection();
             if (InstallButton.IsEnabled && plan != null && plan.Mods.Count > 0 && plan.Conflicts.Count == 0)
             {
+                var downloads = MissingNexusDownloads(plan);
+                if (downloads.Count > 0)
+                {
+                    try
+                    {
+                        LocalInstaller.EnsureGameClosed();
+                        var complete = new NexusQueueWindow(this, downloads, catalogDirectory!).ShowDialog() == true;
+                        ShowSelection();
+                        if (!complete || !InstallButton.IsEnabled || MissingNexusDownloads(plan).Count != 0)
+                        {
+                            return;
+                        }
+                    }
+                    catch (Exception error) when (IsExpected(error) || error is InvalidOperationException)
+                    {
+                        Status.Text = UiText.Get("OperationFailed", error.Message);
+                        return;
+                    }
+                }
                 await ApplyAsync(plan.Mods.ToArray());
             }
+        }
+
+        private List<NexusDownload> MissingNexusDownloads(SelectionPlan plan)
+        {
+            return plan.Mods.SelectMany(mod => mod.InstallPackages.Select(package => (mod, package)))
+                .Where(item => archiveMatches.GetValueOrDefault(item.package.Archive) is (null, false))
+                .DistinctBy(item => item.package.Archive, StringComparer.OrdinalIgnoreCase)
+                .Select(item => NexusDownload.From(item.mod, item.package)).OfType<NexusDownload>().ToList();
         }
 
         private async void RemoveClick(object sender, RoutedEventArgs e)

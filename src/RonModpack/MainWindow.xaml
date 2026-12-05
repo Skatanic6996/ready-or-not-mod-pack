@@ -81,17 +81,11 @@
             </StackPanel>
             <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Stroke}" BorderThickness="1"
                     CornerRadius="4" ClipToBounds="True">
-                <Grid Height="130">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Margin="18,0" VerticalAlignment="Center">
+                <Grid>
+                    <StackPanel Margin="18,14" VerticalAlignment="Center">
                         <TextBlock Text="Ready or Not" FontSize="31" FontWeight="Bold" TextWrapping="Wrap"/>
                         <TextBlock Text="{DynamicResource Subtitle}" Foreground="{StaticResource TextSecondary}"/>
                     </StackPanel>
-                    <Image Grid.Column="1" x:Name="HeaderArt" Width="310" Source="Assets/Corridor.jpg"
-                           Stretch="Uniform" VerticalAlignment="Center" IsHitTestVisible="False"/>
                 </Grid>
             </Border>
         </StackPanel>
