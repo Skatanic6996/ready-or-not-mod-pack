@@ -16,11 +16,11 @@
       ],
       "packages": [
         {
-          "archive": "demo-weapon-main.zip",
+          "archive": "demo-weapon-main-v1.0.zip",
           "target": "paks"
         },
         {
-          "archive": "demo-weapon-assets.zip",
+          "archive": "demo-weapon-assets-v1.0.zip",
           "target": "paks"
         }
       ],
@@ -40,7 +40,7 @@
       ],
       "packages": [
         {
-          "archive": "demo-map.zip",
+          "archive": "demo-map-v1.0.zip",
           "target": "paks"
         }
       ],
@@ -57,7 +57,7 @@
       "category": "other",
       "packages": [
         {
-          "archive": "demo-tools.zip",
+          "archive": "demo-tools-v1.0.zip",
           "target": "paks"
         }
       ],
@@ -74,7 +74,7 @@
       "category": "other",
       "packages": [
         {
-          "archive": "demo-voice.zip",
+          "archive": "demo-voice-v1.0.zip",
           "target": "voice"
         }
       ],
@@ -91,7 +91,7 @@
       "category": "maps",
       "packages": [
         {
-          "archive": "demo-alternative.zip",
+          "archive": "demo-alternative-v1.0.zip",
           "target": "paks"
         }
       ],

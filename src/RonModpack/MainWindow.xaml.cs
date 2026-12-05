@@ -16,7 +16,10 @@ namespace RonModpack
     {
         private readonly Dictionary<Mod, CheckBox> modChecks = new Dictionary<Mod, CheckBox>();
         private readonly Dictionary<Mod, Button> modInfoButtons = new Dictionary<Mod, Button>();
+        private readonly Dictionary<string, (string? Name, bool Ambiguous)> archiveMatches = new(StringComparer.OrdinalIgnoreCase);
         private static readonly string[] Categories = { "Weapons", "Maps", "OtherMods" };
+        private string[] manualPages = Array.Empty<string>();
+        private int manualPage;
         private const string CreatorUrl = "https://github.com/Skatanic6996";
         private Catalog? activeCatalog;
         private string? catalogDirectory;
@@ -259,6 +262,8 @@ namespace RonModpack
             ModRows.Children.Clear();
             modChecks.Clear();
             modInfoButtons.Clear();
+            manualPage = 0;
+            manualPages = Categories.Where(category => catalog.Mods.Any(mod => mod.CategoryKey == category)).ToArray();
             foreach (var category in Categories)
             {
                 var group = catalog.Mods.Where(mod => mod.CategoryKey == category).ToArray();
@@ -268,6 +273,7 @@ namespace RonModpack
                 }
                 var heading = new TextBlock
                 {
+                    Tag = category,
                     Margin = new Thickness(4, 8, 4, 6),
                     FontWeight = FontWeights.SemiBold,
                     Foreground = (Brush)FindResource("TextSecondary")
@@ -282,6 +288,7 @@ namespace RonModpack
                 }
             }
             RecommendedMode.Tag = new HashSet<string>(catalog.Recommended, StringComparer.OrdinalIgnoreCase);
+            UpdateManualPage();
             ShowSelection();
         }
 
@@ -291,7 +298,7 @@ namespace RonModpack
 
         private void AddModRow(Mod mod, Catalog catalog)
         {
-            var row = new DockPanel { Margin = new Thickness(4, 0, 4, 6) };
+            var row = new DockPanel { Margin = new Thickness(4, 0, 4, 6), Tag = mod.CategoryKey };
             var details = ModDetails(mod);
             var info = new Button { Content = "ⓘ", ToolTip = details, Padding = new Thickness(6, 2, 6, 2) };
             System.Windows.Automation.AutomationProperties.SetName(info, UiText.Get("ModInfo", mod.DisplayName));
@@ -337,7 +344,42 @@ namespace RonModpack
                     entry.Value.IsChecked = recommended.Contains(entry.Key.Id);
                 }
             }
+            UpdateManualPage();
             ShowSelection();
+        }
+
+        private void PreviousPageClick(object sender, RoutedEventArgs e) => ChangeManualPage(-1);
+        private void NextPageClick(object sender, RoutedEventArgs e) => ChangeManualPage(1);
+
+        private void ChangeManualPage(int direction)
+        {
+            if (manualPages.Length == 0)
+            {
+                return;
+            }
+            manualPage = Math.Clamp(manualPage + direction, 0, manualPages.Length - 1);
+            UpdateManualPage();
+            ModScroll.ScrollToTop();
+        }
+
+        private void UpdateManualPage()
+        {
+            if (ManualStep == null)
+            {
+                return;
+            }
+            bool manual = ManualMode.IsChecked == true && manualPages.Length > 0;
+            var category = manual ? manualPages[manualPage] : null;
+            foreach (FrameworkElement element in ModRows.Children)
+            {
+                element.Visibility = !manual || (element is DockPanel && Equals(element.Tag, category))
+                    ? Visibility.Visible : Visibility.Collapsed;
+            }
+            ManualStep.Visibility = manual ? Visibility.Visible : Visibility.Collapsed;
+            ManualStep.Text = manual ? UiText.Get("ManualStep", UiText.Get(category!), manualPage + 1, manualPages.Length) : "";
+            PreviousPage.Visibility = manual && manualPage > 0 ? Visibility.Visible : Visibility.Collapsed;
+            NextPage.Visibility = manual && manualPage < manualPages.Length - 1 ? Visibility.Visible : Visibility.Collapsed;
+            InstallButton.Visibility = NextPage.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
         }
 
         private void SelectionChanged(object sender, RoutedEventArgs e) => ShowSelection();
@@ -360,6 +402,7 @@ namespace RonModpack
             {
                 FindCatalogs(selectDefault: false);
                 Revision.Text = CatalogTitle(activeCatalog);
+                UpdateManualPage();
                 ShowSelection();
             }
             else
@@ -368,14 +411,23 @@ namespace RonModpack
             }
         }
 
-        private static string ModDetails(Mod mod)
+        private string ModDetails(Mod mod)
         {
             var lines = new List<string> { mod.DisplayDescription, UiText.Get("Coop", mod.DisplayCoop) };
             if (!string.IsNullOrWhiteSpace(mod.Group))
             {
                 lines.Add(UiText.Get("ModKind", mod.Group));
             }
-            lines.AddRange(mod.InstallPackages.Select(package => package.Archive));
+            lines.AddRange(mod.InstallPackages.Select(package =>
+            {
+                var match = archiveMatches.GetValueOrDefault(package.Archive);
+                if (match.Name != null)
+                {
+                    return match.Name;
+                }
+                var name = bundledCatalog ? LocalArchiveIndex.NamingPattern(package.Archive) : package.Archive;
+                return match.Ambiguous ? UiText.Get("MultipleVersions", name) : name;
+            }));
             return string.Join(Environment.NewLine, lines);
         }
 
@@ -394,6 +446,24 @@ namespace RonModpack
                 return;
             }
 
+            InstallButton.IsEnabled = false;
+            DiskStatus.Text = "";
+            archiveMatches.Clear();
+            try
+            {
+                var index = new LocalArchiveIndex(catalogDirectory, bundledCatalog);
+                foreach (var name in modChecks.Keys.SelectMany(mod => mod.InstallPackages)
+                             .Select(package => package.Archive).Distinct(StringComparer.OrdinalIgnoreCase))
+                {
+                    archiveMatches[name] = index.Find(name);
+                }
+            }
+            catch (Exception error) when (IsExpected(error))
+            {
+                DiskStatus.Text = error.Message;
+                return;
+            }
+
             var dependencies = new HashSet<Mod>(plan.Dependencies);
             Revision.ToolTip = catalogDirectory;
             foreach (var entry in modChecks)
@@ -404,7 +474,11 @@ namespace RonModpack
                 {
                     label += UiText.Get("Required");
                 }
-                if (mod.InstallPackages.Any(package => !File.Exists(Path.Combine(catalogDirectory, package.Archive))))
+                if (mod.InstallPackages.Any(package => archiveMatches[package.Archive].Ambiguous))
+                {
+                    label += UiText.Get("VersionConflict");
+                }
+                else if (mod.InstallPackages.Any(package => archiveMatches[package.Archive].Name == null))
                 {
                     label += UiText.Get("PackageMissing");
                 }
@@ -416,21 +490,32 @@ namespace RonModpack
 
             long bytes = 0;
             int missing = 0;
+            int ambiguous = 0;
             foreach (var archiveName in plan.Mods.SelectMany(mod => mod.InstallPackages)
                          .Select(package => package.Archive).Distinct(StringComparer.OrdinalIgnoreCase))
             {
-                var archive = new FileInfo(Path.Combine(catalogDirectory, archiveName));
-                if (archive.Exists)
+                var match = archiveMatches[archiveName];
+                if (match.Ambiguous)
                 {
-                    bytes += archive.Length;
+                    ambiguous++;
+                }
+                else if (match.Name != null)
+                {
+                    var archive = new FileInfo(Path.Combine(catalogDirectory, match.Name));
+                    if (archive.Exists)
+                    {
+                        bytes += archive.Length;
+                    }
+                    else
+                    {
+                        missing++;
+                    }
                 }
                 else
                 {
                     missing++;
                 }
             }
-            InstallButton.IsEnabled = false;
-            DiskStatus.Text = "";
             Status.Text = UiText.Get("Selection", plan.Mods.Count, bytes / 1048576d);
             if (missing > 0)
             {
@@ -444,13 +529,19 @@ namespace RonModpack
             {
                 Status.Text += UiText.Get("Conflicts", plan.Conflicts.Count, plan.Conflicts[0]);
             }
-            if (plan.Mods.Count == 0 || missing > 0 || plan.Conflicts.Count > 0)
+            if (ambiguous > 0)
+            {
+                Status.Text += UiText.Get("AmbiguousArchives", ambiguous);
+            }
+            if (plan.Mods.Count == 0 || missing > 0 || ambiguous > 0 || plan.Conflicts.Count > 0)
             {
                 return;
             }
             try
             {
-                var estimate = LocalInstaller.Estimate(GamePath.Text.Trim(), catalogDirectory, plan.Mods);
+                var names = ResolvedArchiveNames();
+                var selected = bundledCatalog ? plan.Mods.Select(mod => mod.WithArchiveNames(names)).ToArray() : plan.Mods;
+                var estimate = LocalInstaller.Estimate(GamePath.Text.Trim(), catalogDirectory, selected);
                 DiskStatus.Text = estimate.Shortfall == 0
                     ? UiText.Get("DiskSummary", estimate.Volume, estimate.Required / 1048576d, estimate.Available / 1048576d)
                     : UiText.Get("DiskShortfall", estimate.Volume, estimate.Shortfall / 1048576d,
@@ -486,6 +577,7 @@ namespace RonModpack
             var game = GamePath.Text.Trim();
             var directory = catalogDirectory ?? "";
             var useLocalHashes = bundledCatalog;
+            var archiveNames = ResolvedArchiveNames();
             busy = true;
             IsEnabled = false;
             var progress = new Progress<string>(message => Status.Text = message);
@@ -495,7 +587,9 @@ namespace RonModpack
             {
                 await Task.Run(() =>
                 {
-                    var selected = useLocalHashes ? mods.Select(mod => mod.UseLocalHashes(directory)).ToArray() : mods;
+                    var selected = useLocalHashes
+                        ? mods.Select(mod => mod.WithArchiveNames(archiveNames).UseLocalHashes(directory)).ToArray()
+                        : mods;
                     LocalInstaller.Apply(game, directory, selected, report.Report);
                 });
                 result = mods.Length == 0 ? UiText.Get("Removed") : UiText.Get("Installed", mods.Length);
@@ -512,6 +606,10 @@ namespace RonModpack
             }
             Status.Text = result;
         }
+
+        private Dictionary<string, string> ResolvedArchiveNames() => archiveMatches
+            .Where(entry => entry.Value.Name != null)
+            .ToDictionary(entry => entry.Key, entry => entry.Value.Name!, StringComparer.OrdinalIgnoreCase);
 
         private static bool IsExpected(Exception error) =>
             error is IOException || error is InvalidDataException || error is UnauthorizedAccessException || error is JsonException ||

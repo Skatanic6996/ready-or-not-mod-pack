@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - docs/releases/v0.1.0-preview.4.md
+      - docs/releases/v0.1.0-preview.5.md
     tags:
       - 'v*'
   workflow_dispatch:
@@ -29,7 +29,9 @@ jobs:
           -p:DebugType=None -o artifacts/publish
       - name: Package executable and checksums
         shell: pwsh
-        run: ./scripts/New-ReleaseAssets.ps1 -Executable artifacts/publish/RonModpack.exe -OutputDirectory artifacts/release
+        env:
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.1.0-preview.5' }}
+        run: ./scripts/New-ReleaseAssets.ps1 -Executable artifacts/publish/RonModpack.exe -OutputDirectory artifacts/release -Version $env:RELEASE_TAG
       - uses: actions/upload-artifact@v6
         with:
           name: RON-Modpack-Windows-x64
@@ -53,7 +55,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.1.0-preview.4' }}
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.1.0-preview.5' }}
           RELEASE_REF_TYPE: ${{ github.ref_type }}
         run: |
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
@@ -81,4 +83,4 @@ jobs:
           notes="docs/releases/$RELEASE_TAG.md"
           if [[ -f "$notes" ]]; then args+=(--notes-file "$notes"); else args+=(--generate-notes); fi
           if [[ "$RELEASE_TAG" == *-* ]]; then args+=(--prerelease); fi
-          gh release create "$RELEASE_TAG" release/RonModpack.exe release/RON-Modpack-Windows-x64.zip release/SHA256SUMS.txt "${args[@]}"
+          gh release create "$RELEASE_TAG" release/RonModpack.exe "release/RON-Modpack-Windows-x64-$RELEASE_TAG.zip" release/SHA256SUMS.txt "${args[@]}"

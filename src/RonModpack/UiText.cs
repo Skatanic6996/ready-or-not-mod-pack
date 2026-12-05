@@ -43,6 +43,12 @@ namespace RonModpack
             ["NoCatalog"] = ("No catalog open", "Каталог ще не відкрито"),
             ["Recommended"] = ("Recommended pack", "Рекомендована збірка"),
             ["Manual"] = ("Choose manually", "Вибрати вручну"),
+            ["PreviousPage"] = ("Back", "Назад"),
+            ["NextPage"] = ("Next", "Далі"),
+            ["ManualStep"] = ("{0} · {1}/{2}", "{0} · {1}/{2}"),
+            ["MultipleVersions"] = ("{0} (keep one version in the ZIP folder)", "{0} (залиште одну версію в папці ZIP)"),
+            ["VersionConflict"] = (" · multiple ZIP versions", " · кілька версій ZIP"),
+            ["AmbiguousArchives"] = (" ZIPs with multiple versions: {0}. Keep one version per package.", " Пакетів із кількома версіями ZIP: {0}. Залиште по одній версії."),
             ["Remove"] = ("Remove modpack", "Видалити модпак"),
             ["Install"] = ("Install selected", "Встановити вибране"),
             ["Language"] = ("Language", "Мова"),
@@ -83,7 +89,7 @@ namespace RonModpack
             ["Removed"] = ("Modpack files removed.", "Файли модпаку видалено."),
             ["Installed"] = ("Mods installed: {0}.", "Встановлено модів: {0}."),
             ["OperationFailed"] = ("Operation failed. {0}", "Операцію не виконано. {0}"),
-            ["Instructions"] = ("1. Find the game through Steam or Browse.\n2. Use the built-in catalog or select a manifest from the list. Use Catalog folder to find more manifests.\n3. For the built-in catalog, open Nexus to get the files and use ⓘ for expected ZIP names. Select ZIP folder or put the prepared files in ModArchives.\n4. Choose the recommended pack or select mods manually. Close the game and select Install selected.\n5. Use Remove modpack to remove files installed by the manager.", "1. Знайдіть гру через Steam або «Огляд».\n2. Виберіть вбудований каталог або маніфест зі списку. Інші маніфести можна знайти через «Папка каталогів».\n3. Для вбудованого каталогу завантажте файли з Nexus. Кнопка ⓘ показує назви ZIP. Виберіть «Папка ZIP» або покладіть підготовлені файли в ModArchives.\n4. Оберіть рекомендовану збірку або позначте моди вручну. Закрийте гру й натисніть «Встановити вибране».\n5. «Видалити модпак» прибирає файли, встановлені менеджером."),
+            ["Instructions"] = ("1. Find the game through Steam or Browse.\n2. Use the built-in catalog or select a manifest from the list. Use Catalog folder to find more manifests.\n3. For the built-in catalog, open Nexus to get the files and use ⓘ for versioned ZIP names. Select ZIP folder or put the prepared files in ModArchives.\n4. Choose the recommended pack or use Next and Back to pick mods by category. Close the game and install from the last page.\n5. Use Remove modpack to remove files installed by the manager.", "1. Знайдіть гру через Steam або «Огляд».\n2. Виберіть вбудований каталог або маніфест зі списку. Інші маніфести можна знайти через «Папка каталогів».\n3. Для вбудованого каталогу завантажте файли з Nexus. Кнопка ⓘ показує шаблон назви ZIP із версією. Виберіть «Папка ZIP» або покладіть підготовлені файли в ModArchives.\n4. Оберіть рекомендовану збірку або пройдіть категорії кнопками «Далі» й «Назад». Закрийте гру та запустіть встановлення з останньої сторінки.\n5. «Видалити модпак» прибирає файли, встановлені менеджером."),
         };
 
         internal static bool IsUkrainian { get; private set; }

@@ -2,7 +2,8 @@
 param(
     [Parameter(Mandatory)][string]$Executable,
     [Parameter(Mandatory)][string]$OutputDirectory,
-    [string]$DotnetRoot
+    [string]$DotnetRoot,
+    [ValidatePattern('^v[0-9][0-9A-Za-z.+-]*$')][string]$Version
 )
 
 $ErrorActionPreference = 'Stop'
@@ -13,7 +14,8 @@ if (!$DotnetRoot) {
 $source = (Resolve-Path -LiteralPath $Executable).Path
 $out = New-Item -ItemType Directory -Path $OutputDirectory -Force
 $exe = Join-Path $out.FullName 'RonModpack.exe'
-$zip = Join-Path $out.FullName 'RON-Modpack-Windows-x64.zip'
+$archiveName = if ($Version) { "RON-Modpack-Windows-x64-$Version.zip" } else { 'RON-Modpack-Windows-x64.zip' }
+$zip = Join-Path $out.FullName $archiveName
 $checksums = Join-Path $out.FullName 'SHA256SUMS.txt'
 Copy-Item -LiteralPath $source -Destination $exe
 

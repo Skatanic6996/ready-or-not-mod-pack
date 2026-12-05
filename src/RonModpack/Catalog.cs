@@ -147,6 +147,19 @@ namespace RonModpack
         internal IReadOnlyList<ModPackage> InstallPackages => Packages ??
             (IReadOnlyList<ModPackage>)new[] { new ModPackage { Archive = Archive, Sha256 = Sha256 } };
 
+        internal Mod WithArchiveNames(IReadOnlyDictionary<string, string> archiveNames)
+        {
+            var copy = (Mod)MemberwiseClone();
+            copy.Packages = InstallPackages.Select(package => new ModPackage
+            {
+                Archive = archiveNames[package.Archive],
+                Sha256 = package.Sha256,
+                Target = package.Target,
+                Label = package.Label
+            }).ToList();
+            return copy;
+        }
+
         internal Mod UseLocalHashes(string directory)
         {
             var copy = (Mod)MemberwiseClone();

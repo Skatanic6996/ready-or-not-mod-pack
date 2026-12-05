@@ -2,7 +2,7 @@
 
 A recipe lists the mods, their required ZIPs, and which mods the app selects by default. The [recommended recipe](../examples/recommended.json) is Skatanic6996's own list. Keep each finished manifest with its ZIPs so you can reinstall that revision.
 
-For the bundled recommendation, launch the app, use the **Nexus** buttons to get the archives and prepare them using the ZIP names in the table below. The **ⓘ** button also shows these names. Use `ModArchives` next to the executable or choose **ZIP folder**. The app computes hashes from the local files at install time. Use the catalog builder below if you need to share a manifest with pinned hashes.
+For the bundled recommendation, use **Nexus** to get the files and **ⓘ** for the ZIP naming pattern. Put the ZIPs in `ModArchives` next to the executable or choose **ZIP folder**. The app computes hashes from those files at install time. Use the builder below to share a manifest with pinned filenames and hashes.
 
 ## Choose a manifest
 
@@ -14,7 +14,7 @@ On startup the app looks for a valid `manifest.json` next to the executable, the
 
 1. In PowerShell 7, run [scripts/New-DemoCatalog.ps1](../scripts/New-DemoCatalog.ps1).
 2. Set the game folder to the printed `FakeGame` path and open the printed `Manifest`.
-3. Select **Recommended pack** to see the shared dependency. Switch to **Choose manually** and select the alternative map to see the conflict. Clear one of the maps before installing.
+3. Select **Recommended pack** to see the shared dependency. Switch to **Choose manually** and use **Next** to reach **Maps**. Select the alternative map to see the conflict, then clear one of the maps. Continue to the last page to install. **Back** preserves selections.
 4. Install and check `ReadyOrNot/Content/Paks/~mods` and `ReadyOrNot/Content/VO_MOD` under the fake game. Use **Remove modpack** to remove the installed test files.
 
 The [demo recipe](../examples/manifest.json) uses the same format as the personal recipe. The script generates its ZIPs and hashes.
@@ -22,7 +22,7 @@ The [demo recipe](../examples/manifest.json) uses the same format as the persona
 ## Build a catalog
 
 1. Get the files for your game version from the mod authors. Keep their original archives separately.
-2. Prepare the ZIPs with the names in the recipe. For `paks`, put `.pak`, `.utoc`, `.ucas` or `.sig` files at the ZIP root. For `voice`, keep the `VO_MOD` directory and its subfolders at the ZIP root.
+2. Use the base filename in the recipe and add the downloaded version before `.zip`, such as `9027-v1.2.3.zip` or `5933-blueprints-v2.0.zip`. These versions are examples. The app and builder prefer a single versioned file, with the old name (such as `9027.zip`) as a fallback. If several versions exist, keep one in the folder or put the exact filename in a custom recipe. For `paks`, put `.pak`, `.utoc`, `.ucas` or `.sig` files at the ZIP root. For `voice`, keep the `VO_MOD` directory and its subfolders at the ZIP root.
 3. Check multipart requirements. Clatter Carbine requires EAA with both Blueprints and Assets. Attachment Library also has two required parts. For More Slots, choose one variant. Check the authors' pages for game-version requirements and extras such as scope packs.
 4. To change the selection, edit a copy of the recipe. Update the IDs in `recommended`, `requires` and `conflicts` when adding or removing mods. Set `version` to the version you downloaded.
 5. Run this from the extracted ZIP or repository root:
@@ -31,7 +31,7 @@ The [demo recipe](../examples/manifest.json) uses the same format as the persona
 .\scripts\Build-LocalCatalog.ps1 -Recipe .\examples\recommended.json -ArchiveDirectory .\MyArchives -Revision my-pack-1
 ~~~
 
-The script reports missing files before writing `MyArchives/manifest.json`. It records the SHA-256 hash of each local ZIP. Open that manifest in the app.
+The script reports missing files before writing `MyArchives/manifest.json`. It records the exact filename and SHA-256 of each ZIP. Open that manifest in the app.
 
 ## Catalog fields
 
@@ -48,6 +48,8 @@ To reinstall an earlier revision, open its saved manifest with the matching ZIPs
 ## Personal recommended selection
 
 Check the selected mod versions together in co-op before sharing a revision.
+
+The table uses base filenames. Add each downloaded version as described above.
 
 ### Weapons
 
