@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Ready or Not Modpack Manager" Width="920" Height="690"
         MinWidth="630" MinHeight="510" Background="#111317" Foreground="#E8EAED"
-        FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterScreen">
+        FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterScreen" Activated="WindowActivated">
     <Window.Resources>
         <SolidColorBrush x:Key="Panel" Color="#191C21"/>
         <SolidColorBrush x:Key="TextPrimary" Color="#E8EAED"/>
@@ -63,43 +63,34 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Stroke}" BorderThickness="1"
-                CornerRadius="4" Margin="0,0,0,18" ClipToBounds="True">
-            <Grid MinHeight="108">
-                <Border Width="480" HorizontalAlignment="Right" IsHitTestVisible="False">
-                    <Border.Background>
-                        <ImageBrush ImageSource="Assets/Corridor.jpg" Stretch="UniformToFill" AlignmentY="Bottom"/>
-                    </Border.Background>
-                    <Border.OpacityMask>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                            <GradientStop Color="Transparent" Offset="0"/>
-                            <GradientStop Color="#CC000000" Offset="0.55"/>
-                            <GradientStop Color="#EB000000" Offset="1"/>
-                        </LinearGradientBrush>
-                    </Border.OpacityMask>
-                </Border>
-                <DockPanel Margin="18,13" LastChildFill="True">
-                    <WrapPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
-                        <Label Content="{DynamicResource Language}" Target="{Binding ElementName=LanguagePicker}"
-                               Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
-                        <ComboBox x:Name="LanguagePicker" MinWidth="112" SelectedIndex="0" VerticalContentAlignment="Center"
-                                  SelectionChanged="LanguageChanged" AutomationProperties.Name="{DynamicResource Language}">
-                            <ComboBoxItem Content="English"/>
-                            <ComboBoxItem Content="Українська"/>
-                        </ComboBox>
-                        <Button Click="HelpClick" Content="{DynamicResource Help}"/>
-                        <Button Click="AboutClick" Content="{DynamicResource About}"/>
-                    </WrapPanel>
-                    <StackPanel VerticalAlignment="Center">
+        <StackPanel Margin="0,0,0,14">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
+                <Label Content="{DynamicResource Language}" Target="{Binding ElementName=LanguagePicker}"
+                       Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
+                <ComboBox x:Name="LanguagePicker" MinWidth="112" SelectedIndex="0" VerticalContentAlignment="Center"
+                          SelectionChanged="LanguageChanged" AutomationProperties.Name="{DynamicResource Language}">
+                    <ComboBoxItem Content="English"/>
+                    <ComboBoxItem Content="Українська"/>
+                </ComboBox>
+                <Button Click="HelpClick" Content="{DynamicResource Help}"/>
+                <Button Click="AboutClick" Content="{DynamicResource About}"/>
+            </StackPanel>
+            <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Stroke}" BorderThickness="1"
+                    CornerRadius="4" ClipToBounds="True">
+                <Grid Height="130">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="18,0" VerticalAlignment="Center">
                         <TextBlock Text="Ready or Not" FontSize="31" FontWeight="Bold" TextWrapping="Wrap"/>
                         <TextBlock Text="{DynamicResource Subtitle}" Foreground="{StaticResource TextSecondary}"/>
-                        <TextBlock Margin="0,6,0,0">
-                            <Hyperlink Click="CreatorClick" Foreground="{StaticResource TextLink}">by Skatanic6996</Hyperlink>
-                        </TextBlock>
                     </StackPanel>
-                </DockPanel>
-            </Grid>
-        </Border>
+                    <Image Grid.Column="1" x:Name="HeaderArt" Width="310" Source="Assets/Corridor.jpg"
+                           Stretch="Uniform" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                </Grid>
+            </Border>
+        </StackPanel>
 
         <StackPanel Grid.Row="1" Margin="0,0,0,14">
             <TextBlock Text="{DynamicResource GameFolder}" Margin="0,0,0,6" FontWeight="SemiBold"/>
@@ -112,8 +103,14 @@
             </DockPanel>
         </StackPanel>
         <StackPanel Grid.Row="2" Margin="0,0,0,10">
-            <DockPanel Margin="0,0,0,10">
+            <DockPanel Margin="0,0,0,8">
                 <Button DockPanel.Dock="Right" Click="BrowseCatalogClick" Content="{DynamicResource OpenCatalog}"/>
+                <Button DockPanel.Dock="Right" Click="BrowseCatalogFolderClick" Content="{DynamicResource CatalogFolder}"/>
+                <ComboBox x:Name="CatalogPicker" DisplayMemberPath="Caption" SelectionChanged="CatalogChanged"
+                          AutomationProperties.Name="{DynamicResource CatalogFolder}" VerticalContentAlignment="Center"/>
+            </DockPanel>
+            <DockPanel Margin="0,0,0,8">
+                <Button DockPanel.Dock="Right" Click="BrowseArchivesClick" Content="{DynamicResource ChooseArchiveFolder}"/>
                 <TextBlock x:Name="Revision" Text="{DynamicResource NoCatalog}" VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis" Foreground="{StaticResource TextSecondary}"/>
             </DockPanel>

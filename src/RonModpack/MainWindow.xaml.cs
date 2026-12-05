@@ -20,7 +20,14 @@ namespace RonModpack
         private const string CreatorUrl = "https://github.com/Skatanic6996";
         private Catalog? activeCatalog;
         private string? catalogDirectory;
+        private string bundledDirectory = Path.Combine(AppContext.BaseDirectory, "ModArchives");
+        private string? activeCatalogPath;
+        private string? catalogBrowseDirectory;
         private bool busy;
+        private bool bundledCatalog;
+        private bool refreshingCatalogs;
+
+        private sealed record CatalogChoice(string? Path, string Caption);
 
         public MainWindow()
         {
@@ -30,10 +37,154 @@ namespace RonModpack
             RecommendedMode.IsChecked = true;
             GamePath.Text = SteamGame.Find() ?? "";
             Status.Text = UiText.Get("OpenManifest");
-            var defaultCatalog = Path.Combine(AppContext.BaseDirectory, "manifest.json");
-            if (File.Exists(defaultCatalog))
+            FindCatalogs(selectDefault: true);
+            if (activeCatalog == null)
             {
-                LoadCatalog(defaultCatalog);
+                LoadBundledCatalog();
+            }
+        }
+
+        private void LoadBundledCatalog()
+        {
+            using var stream = typeof(MainWindow).Assembly.GetManifestResourceStream("RecommendedPack.json")
+                               ?? throw new InvalidOperationException("RecommendedPack.json is missing.");
+            activeCatalogPath = null;
+            SetCatalog(Catalog.LoadRecommended(stream), bundledDirectory, bundled: true);
+            SelectActiveCatalog();
+        }
+
+        private void BrowseCatalogFolderClick(object sender, RoutedEventArgs e)
+        {
+            using var dialog = new System.Windows.Forms.FolderBrowserDialog
+            {
+                Description = UiText.Get("SelectCatalogFolder"),
+                SelectedPath = catalogBrowseDirectory ?? AppContext.BaseDirectory
+            };
+            if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+            {
+                catalogBrowseDirectory = dialog.SelectedPath;
+                FindCatalogs(selectDefault: true);
+            }
+        }
+
+        private void FindCatalogs(bool selectDefault)
+        {
+            if (CatalogPicker == null)
+            {
+                return;
+            }
+            var roots = new[] { catalogBrowseDirectory, AppContext.BaseDirectory, Path.Combine(AppContext.BaseDirectory, "Catalogs") };
+            var options = new List<CatalogChoice> { new(null, UiText.Get("UseBundledPack")) };
+            var found = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var root in roots.OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    foreach (var path in Directory.GetFiles(root, "*.json").OrderBy(path => path, StringComparer.OrdinalIgnoreCase))
+                    {
+                        if (!found.Add(path))
+                        {
+                            continue;
+                        }
+                        try
+                        {
+                            var catalog = Catalog.Load(path);
+                            options.Add(new CatalogChoice(path, $"{Path.GetFileName(path)} · {catalog.Revision}"));
+                        }
+                        catch (Exception error) when (IsExpected(error))
+                        {
+                            // Recipes and unrelated JSON files are not installable manifests.
+                        }
+                    }
+                }
+                catch (Exception error) when (IsExpected(error))
+                {
+                    // A missing or inaccessible catalog folder does not hide the bundled catalog.
+                }
+            }
+            refreshingCatalogs = true;
+            try
+            {
+                CatalogPicker.ItemsSource = options;
+                SelectActiveCatalog();
+            }
+            finally
+            {
+                refreshingCatalogs = false;
+            }
+            if (selectDefault)
+            {
+                var preferred = options.FirstOrDefault(option =>
+                    option.Path != null && Path.GetFileName(option.Path).Equals("manifest.json", StringComparison.OrdinalIgnoreCase));
+                if (catalogBrowseDirectory != null)
+                {
+                    var inFolder = options.Where(option => string.Equals(Path.GetDirectoryName(option.Path),
+                        catalogBrowseDirectory, StringComparison.OrdinalIgnoreCase)).ToArray();
+                    preferred = inFolder.FirstOrDefault(option =>
+                        string.Equals(Path.GetFileName(option.Path), "manifest.json", StringComparison.OrdinalIgnoreCase))
+                        ?? inFolder.FirstOrDefault();
+                }
+                if (preferred?.Path != null)
+                {
+                    LoadCatalog(preferred.Path);
+                }
+                else if (catalogBrowseDirectory != null)
+                {
+                    LoadBundledCatalog();
+                }
+            }
+        }
+
+        private void SelectActiveCatalog()
+        {
+            if (CatalogPicker.ItemsSource is IEnumerable<CatalogChoice> choices)
+            {
+                bool previous = refreshingCatalogs;
+                refreshingCatalogs = true;
+                try
+                {
+                    CatalogPicker.SelectedItem = choices.FirstOrDefault(choice =>
+                        string.Equals(choice.Path, activeCatalogPath, StringComparison.OrdinalIgnoreCase));
+                }
+                finally
+                {
+                    refreshingCatalogs = previous;
+                }
+            }
+        }
+
+        private void CatalogChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (refreshingCatalogs || CatalogPicker.SelectedItem is not CatalogChoice choice)
+            {
+                return;
+            }
+            if (choice.Path == null)
+            {
+                LoadBundledCatalog();
+            }
+            else
+            {
+                LoadCatalog(choice.Path);
+            }
+        }
+
+        private void BrowseArchivesClick(object sender, RoutedEventArgs e)
+        {
+            using var dialog = new System.Windows.Forms.FolderBrowserDialog
+            {
+                Description = UiText.Get("SelectArchiveFolder"),
+                SelectedPath = Directory.Exists(catalogDirectory) ? catalogDirectory! : "",
+                ShowNewFolderButton = true
+            };
+            if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+            {
+                catalogDirectory = dialog.SelectedPath;
+                if (bundledCatalog)
+                {
+                    bundledDirectory = dialog.SelectedPath;
+                }
+                ShowSelection();
             }
         }
 
@@ -78,6 +229,8 @@ namespace RonModpack
             if (dialog.ShowDialog(this) == true)
             {
                 LoadCatalog(dialog.FileName);
+                catalogBrowseDirectory = Path.GetDirectoryName(dialog.FileName);
+                FindCatalogs(selectDefault: false);
             }
         }
 
@@ -86,43 +239,55 @@ namespace RonModpack
             try
             {
                 var catalog = Catalog.Load(path);
-                activeCatalog = catalog;
-                catalogDirectory = Path.GetDirectoryName(path);
-                Revision.Text = UiText.Get("Revision", catalog.Revision);
-                Revision.ToolTip = path;
-                ModRows.Children.Clear();
-                modChecks.Clear();
-                modInfoButtons.Clear();
-                foreach (var category in Categories)
-                {
-                    var group = catalog.Mods.Where(mod => mod.CategoryKey == category).ToArray();
-                    if (group.Length == 0)
-                    {
-                        continue;
-                    }
-                    var heading = new TextBlock
-                    {
-                        Margin = new Thickness(4, 8, 4, 6),
-                        FontWeight = FontWeights.SemiBold,
-                        Foreground = (Brush)FindResource("TextSecondary")
-                    };
-                    heading.SetResourceReference(TextBlock.TextProperty, category);
-                    System.Windows.Automation.AutomationProperties.SetHeadingLevel(heading,
-                        System.Windows.Automation.AutomationHeadingLevel.Level2);
-                    ModRows.Children.Add(heading);
-                    foreach (var mod in group)
-                    {
-                        AddModRow(mod, catalog);
-                    }
-                }
-                RecommendedMode.Tag = new HashSet<string>(catalog.Recommended, StringComparer.OrdinalIgnoreCase);
-                ShowSelection();
+                activeCatalogPath = path;
+                SetCatalog(catalog, Path.GetDirectoryName(path)!, bundled: false);
+                SelectActiveCatalog();
             }
             catch (Exception error) when (IsExpected(error))
             {
                 Status.Text = UiText.Get("CatalogOpenError", error.Message);
+                SelectActiveCatalog();
             }
         }
+
+        private void SetCatalog(Catalog catalog, string directory, bool bundled)
+        {
+            activeCatalog = catalog;
+            catalogDirectory = directory;
+            bundledCatalog = bundled;
+            Revision.Text = CatalogTitle(catalog);
+            ModRows.Children.Clear();
+            modChecks.Clear();
+            modInfoButtons.Clear();
+            foreach (var category in Categories)
+            {
+                var group = catalog.Mods.Where(mod => mod.CategoryKey == category).ToArray();
+                if (group.Length == 0)
+                {
+                    continue;
+                }
+                var heading = new TextBlock
+                {
+                    Margin = new Thickness(4, 8, 4, 6),
+                    FontWeight = FontWeights.SemiBold,
+                    Foreground = (Brush)FindResource("TextSecondary")
+                };
+                heading.SetResourceReference(TextBlock.TextProperty, category);
+                System.Windows.Automation.AutomationProperties.SetHeadingLevel(heading,
+                    System.Windows.Automation.AutomationHeadingLevel.Level2);
+                ModRows.Children.Add(heading);
+                foreach (var mod in group)
+                {
+                    AddModRow(mod, catalog);
+                }
+            }
+            RecommendedMode.Tag = new HashSet<string>(catalog.Recommended, StringComparer.OrdinalIgnoreCase);
+            ShowSelection();
+        }
+
+        private string CatalogTitle(Catalog catalog) => bundledCatalog
+            ? UiText.Get("BundledPackTitle", catalog.Mods.Count)
+            : UiText.Get("Revision", catalog.Revision);
 
         private void AddModRow(Mod mod, Catalog catalog)
         {
@@ -133,9 +298,18 @@ namespace RonModpack
             info.Click += (sender, e) => MessageBox.Show(this, ModDetails(mod), mod.DisplayName);
             DockPanel.SetDock(info, Dock.Right);
             row.Children.Add(info);
+            if (Uri.TryCreate(mod.SourceUrl, UriKind.Absolute, out var source) && source.Scheme == Uri.UriSchemeHttps)
+            {
+                var link = new Button { ToolTip = source.AbsoluteUri, Padding = new Thickness(8, 2, 8, 2) };
+                link.SetResourceReference(ContentControl.ContentProperty,
+                    source.Host.Equals("www.nexusmods.com", StringComparison.OrdinalIgnoreCase) ? "Nexus" : "ModSource");
+                DockPanel.SetDock(link, Dock.Right);
+                link.Click += (_, _) => OpenUrl(source.AbsoluteUri);
+                row.Children.Add(link);
+            }
             var check = new CheckBox
             {
-                Content = mod.DisplayName + " · " + mod.Version,
+                Content = mod.DisplayName,
                 VerticalAlignment = VerticalAlignment.Center,
                 IsChecked = catalog.Recommended.Contains(mod.Id, StringComparer.OrdinalIgnoreCase),
                 IsEnabled = ManualMode.IsChecked == true
@@ -168,6 +342,7 @@ namespace RonModpack
 
         private void SelectionChanged(object sender, RoutedEventArgs e) => ShowSelection();
         private void GameFolderChanged(object sender, TextChangedEventArgs e) => ShowSelection();
+        private void WindowActivated(object? sender, EventArgs e) => ShowSelection();
 
         private void LanguageChanged(object sender, SelectionChangedEventArgs e)
         {
@@ -183,7 +358,8 @@ namespace RonModpack
             Language = System.Windows.Markup.XmlLanguage.GetLanguage(ukrainian ? "uk-UA" : "en-US");
             if (activeCatalog != null)
             {
-                Revision.Text = UiText.Get("Revision", activeCatalog.Revision);
+                FindCatalogs(selectDefault: false);
+                Revision.Text = CatalogTitle(activeCatalog);
                 ShowSelection();
             }
             else
@@ -199,10 +375,7 @@ namespace RonModpack
             {
                 lines.Add(UiText.Get("ModKind", mod.Group));
             }
-            if (mod.InstallPackages.Count > 1)
-            {
-                lines.AddRange(mod.InstallPackages.Select(package => package.Archive));
-            }
+            lines.AddRange(mod.InstallPackages.Select(package => package.Archive));
             return string.Join(Environment.NewLine, lines);
         }
 
@@ -222,11 +395,20 @@ namespace RonModpack
             }
 
             var dependencies = new HashSet<Mod>(plan.Dependencies);
+            Revision.ToolTip = catalogDirectory;
             foreach (var entry in modChecks)
             {
                 var mod = entry.Key;
-                var label = mod.DisplayName + " · " + mod.Version;
-                entry.Value.Content = dependencies.Contains(mod) ? label + UiText.Get("Required") : label;
+                var label = mod.Version == "local" ? mod.DisplayName : mod.DisplayName + " · " + mod.Version;
+                if (dependencies.Contains(mod))
+                {
+                    label += UiText.Get("Required");
+                }
+                if (mod.InstallPackages.Any(package => !File.Exists(Path.Combine(catalogDirectory, package.Archive))))
+                {
+                    label += UiText.Get("PackageMissing");
+                }
+                entry.Value.Content = label;
                 var info = modInfoButtons[mod];
                 info.ToolTip = ModDetails(mod);
                 System.Windows.Automation.AutomationProperties.SetName(info, UiText.Get("ModInfo", mod.DisplayName));
@@ -252,7 +434,11 @@ namespace RonModpack
             Status.Text = UiText.Get("Selection", plan.Mods.Count, bytes / 1048576d);
             if (missing > 0)
             {
-                Status.Text += UiText.Get("MissingArchives", missing);
+                Status.Text += UiText.Get(bundledCatalog ? "BundledMissingArchives" : "MissingArchives", missing);
+                if (bundledCatalog)
+                {
+                    DiskStatus.Text = UiText.Get("BundledPackHint");
+                }
             }
             if (plan.Conflicts.Count > 0)
             {
@@ -280,7 +466,7 @@ namespace RonModpack
         private async void InstallClick(object sender, RoutedEventArgs e)
         {
             var plan = PlanSelection();
-            if (plan != null && plan.Mods.Count > 0 && plan.Conflicts.Count == 0)
+            if (InstallButton.IsEnabled && plan != null && plan.Mods.Count > 0 && plan.Conflicts.Count == 0)
             {
                 await ApplyAsync(plan.Mods.ToArray());
             }
@@ -299,6 +485,7 @@ namespace RonModpack
         {
             var game = GamePath.Text.Trim();
             var directory = catalogDirectory ?? "";
+            var useLocalHashes = bundledCatalog;
             busy = true;
             IsEnabled = false;
             var progress = new Progress<string>(message => Status.Text = message);
@@ -306,7 +493,11 @@ namespace RonModpack
             string result;
             try
             {
-                await Task.Run(() => LocalInstaller.Apply(game, directory, mods, report.Report));
+                await Task.Run(() =>
+                {
+                    var selected = useLocalHashes ? mods.Select(mod => mod.UseLocalHashes(directory)).ToArray() : mods;
+                    LocalInstaller.Apply(game, directory, selected, report.Report);
+                });
                 result = mods.Length == 0 ? UiText.Get("Removed") : UiText.Get("Installed", mods.Length);
             }
             catch (Exception error) when (IsExpected(error) || error is InvalidOperationException)
@@ -340,11 +531,13 @@ namespace RonModpack
             MessageBox.Show(this, UiText.Get("Instructions"), UiText.Get("Help"));
         }
 
-        private void CreatorClick(object sender, RoutedEventArgs e)
+        private void CreatorClick(object sender, RoutedEventArgs e) => OpenUrl(CreatorUrl);
+
+        private void OpenUrl(string url)
         {
             try
             {
-                Process.Start(new ProcessStartInfo(CreatorUrl) { UseShellExecute = true });
+                Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
             }
             catch (Exception error) when (error is System.ComponentModel.Win32Exception || error is InvalidOperationException)
             {

@@ -2,6 +2,14 @@
 
 A recipe lists the mods, their required ZIPs, and which mods the app selects by default. The [recommended recipe](../examples/recommended.json) is Skatanic6996's own list. Keep each finished manifest with its ZIPs so you can reinstall that revision.
 
+For the bundled recommendation, launch the app, use the **Nexus** buttons to get the archives and prepare them using the ZIP names in the table below. The **ⓘ** button also shows these names. Use `ModArchives` next to the executable or choose **ZIP folder**. The app computes hashes from the local files at install time. Use the catalog builder below if you need to share a manifest with pinned hashes.
+
+## Choose a manifest
+
+On startup the app looks for a valid `manifest.json` next to the executable, then in `Catalogs`. It opens the built-in catalog if neither exists. The drop-down lists the built-in catalog and valid JSON manifests from both locations.
+
+**Catalog folder** also lists manifests in a folder you select. It opens that folder's `manifest.json` first, or the first valid manifest by filename. **Open catalog** opens a specific manifest. By default the app reads a custom manifest's ZIPs from the same folder. **ZIP folder** sets the archive folder for the current selection.
+
 ## Test with the demo
 
 1. In PowerShell 7, run [scripts/New-DemoCatalog.ps1](../scripts/New-DemoCatalog.ps1).

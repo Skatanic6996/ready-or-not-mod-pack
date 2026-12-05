@@ -8,5 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="Assets/Corridor.jpg" />
+    <EmbeddedResource Include="../../examples/recommended.json" LogicalName="RecommendedPack.json" />
   </ItemGroup>
 </Project>

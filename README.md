@@ -2,7 +2,7 @@
 
 by [Skatanic6996](https://github.com/Skatanic6996)
 
-A Windows tool for setting up Ready or Not mods for co-op. Share a catalog so everyone knows which mod versions to install. The manager checks the selected files, adds dependencies, and records what it installs so it can remove those files later.
+A Windows modpack manager for Ready or Not. Get your co-op group on the same setup and spend less time sorting out ZIPs. Share a catalog to track mod versions, dependencies, and the files the manager installs.
 
 [Windows downloads](https://github.com/Skatanic6996/ready-or-not-mod-pack/releases) · [Customize a modpack](docs/Customize-Modpack.md)
 
@@ -18,7 +18,7 @@ A Windows tool for setting up Ready or Not mods for co-op. Share a catalog so ev
 
 1. Extract the [Windows x64 ZIP](https://github.com/Skatanic6996/ready-or-not-mod-pack/releases) and run `RonModpack.exe`. It includes the .NET runtime.
 2. Select the game folder with **Find in Steam** or **Browse**.
-3. Open `manifest.json`. Keep its ZIP archives in the same folder.
+3. The app opens a valid `manifest.json` next to the executable or in `Catalogs`. When neither exists, it opens the built-in recommendation. The catalog list shows valid manifests in those folders and in the folder selected with **Catalog folder**. You can also open a single manifest with **Open catalog**.
 4. Close the game, pick **Recommended pack** or **Choose manually**, and select **Install selected**.
 5. Use **Remove modpack** to remove files installed by the manager.
 
@@ -30,7 +30,7 @@ Run `scripts/New-DemoCatalog.ps1` in PowerShell 7. Use the `FakeGame` folder and
 
 The [recommended recipe](examples/recommended.json) is Skatanic6996's personal selection. Edit a copy or start with the [demo recipe](examples/manifest.json). The [customization guide](docs/Customize-Modpack.md) documents ZIP layouts, dependencies and SHA-256 generation. See [AGENTS.md](AGENTS.md) for repository and local catalog work.
 
-The preview uses local archives. Check your game and mod versions with your co-op group before settling on a catalog revision.
+The release includes the recommended catalog. In that catalog, **Nexus** opens the source files and **ⓘ** lists the expected ZIP names. Put the ZIPs in `ModArchives` next to the executable or select **ZIP folder**. The app computes hashes from those local files at install time. To pin hashes for everyone in your group, build and share a custom manifest. Check your game and mod versions with your co-op group.
 
 ## Build from source
 

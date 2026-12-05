@@ -23,6 +23,7 @@ try {
     $files = [ordered]@{
         'RonModpack.exe' = $exe
         'README.txt' = (Join-Path $PSScriptRoot 'Release-README.txt')
+        'ModArchives/README.txt' = (Join-Path $PSScriptRoot 'ModArchives-README.txt')
         'scripts/New-DemoCatalog.ps1' = (Join-Path $PSScriptRoot 'New-DemoCatalog.ps1')
         'scripts/Build-LocalCatalog.ps1' = (Join-Path $PSScriptRoot 'Build-LocalCatalog.ps1')
         'AGENTS.md' = (Join-Path $PSScriptRoot '../AGENTS.md')

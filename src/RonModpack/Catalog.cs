@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Security.Cryptography;
 
 namespace RonModpack
 {
@@ -12,9 +13,17 @@ namespace RonModpack
         public List<string> Recommended { get; set; } = new List<string>();
         public List<Mod> Mods { get; set; } = new List<Mod>();
 
-        public static Catalog Load(string path)
+        public static Catalog Load(string path) => Parse(File.ReadAllText(path), allowUnpinned: false);
+
+        internal static Catalog LoadRecommended(Stream recipe)
         {
-            var catalog = JsonSerializer.Deserialize<Catalog>(File.ReadAllText(path),
+            using var reader = new StreamReader(recipe);
+            return Parse(reader.ReadToEnd(), allowUnpinned: true);
+        }
+
+        private static Catalog Parse(string json, bool allowUnpinned)
+        {
+            var catalog = JsonSerializer.Deserialize<Catalog>(json,
                 new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
             if (catalog == null || string.IsNullOrWhiteSpace(catalog.Revision) ||
                 catalog.Mods == null || catalog.Recommended == null ||
@@ -23,7 +32,8 @@ namespace RonModpack
                     string.IsNullOrWhiteSpace(mod.Coop) || string.IsNullOrWhiteSpace(mod.Version) ||
                     mod.InstallPackages.Count == 0 || mod.InstallPackages.Any(package => package == null ||
                         !IsSimpleName(package.Archive) || !package.Archive.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ||
-                        !IsHash(package.Sha256) || package.Target is not ("paks" or "voice"))))
+                        (!IsHash(package.Sha256) && !(allowUnpinned && string.IsNullOrEmpty(package.Sha256))) ||
+                        package.Target is not ("paks" or "voice"))))
             {
                 throw new InvalidDataException(UiText.Get("CatalogInvalid"));
             }
@@ -136,6 +146,27 @@ namespace RonModpack
         };
         internal IReadOnlyList<ModPackage> InstallPackages => Packages ??
             (IReadOnlyList<ModPackage>)new[] { new ModPackage { Archive = Archive, Sha256 = Sha256 } };
+
+        internal Mod UseLocalHashes(string directory)
+        {
+            var copy = (Mod)MemberwiseClone();
+            copy.Packages = InstallPackages.Select(package =>
+            {
+                if (Catalog.IsHash(package.Sha256))
+                {
+                    return package;
+                }
+                using var file = File.OpenRead(Path.Combine(directory, package.Archive));
+                return new ModPackage
+                {
+                    Archive = package.Archive,
+                    Sha256 = Convert.ToHexString(SHA256.HashData(file)),
+                    Target = package.Target,
+                    Label = package.Label
+                };
+            }).ToList();
+            return copy;
+        }
     }
 
     public sealed class ModPackage

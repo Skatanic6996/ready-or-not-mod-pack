@@ -18,6 +18,8 @@ pwsh -File scripts/New-DemoCatalog.ps1
 
 Run installer tests with the `FakeGame` and `Manifest` paths printed by the script. Check both selection modes, required parts, conflicts, disk estimates, and install/remove behaviour. See the README for the portable publish command.
 
+Check startup with an adjacent `manifest.json`, a default in `Catalogs`, and the built-in fallback. The bundled recipe is embedded from `examples/recommended.json`. Its hashes are computed from local ZIPs at install time. Opened manifests must already contain hashes.
+
 ## Edit a local catalog
 
 1. Use the player's chosen catalog and Steam library. Keep the current manifest and its ZIPs.
