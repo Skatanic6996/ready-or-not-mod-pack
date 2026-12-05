@@ -1,0 +1,72 @@
+<Window x:Class="RonModpack.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ready or Not Modpack Manager" Width="840" Height="620"
+        MinWidth="670" MinHeight="510" Background="#F5F6F2"
+        FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Margin" Value="8,0,0,0"/>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="26">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <DockPanel Margin="0,0,0,20">
+            <Button DockPanel.Dock="Right" Click="HelpClick" VerticalAlignment="Center" Content="{DynamicResource Help}"/>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Label Content="{DynamicResource Language}" Target="{Binding ElementName=LanguagePicker}" VerticalAlignment="Center"/>
+                <ComboBox x:Name="LanguagePicker" MinWidth="122" SelectedIndex="0"
+                          SelectionChanged="LanguageChanged" AutomationProperties.Name="{DynamicResource Language}">
+                    <ComboBoxItem Content="English"/>
+                    <ComboBoxItem Content="Українська"/>
+                </ComboBox>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="Ready or Not" FontSize="30" FontWeight="Bold" Foreground="#182522"/>
+                <TextBlock Text="{DynamicResource Subtitle}" Foreground="#465751"/>
+            </StackPanel>
+        </DockPanel>
+        <StackPanel Grid.Row="1" Margin="0,0,0,18">
+            <TextBlock Text="{DynamicResource GameFolder}" Margin="0,0,0,5" FontWeight="SemiBold"/>
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Click="FindGameClick" Content="{DynamicResource FindSteam}"/>
+                <Button DockPanel.Dock="Right" Click="BrowseGameClick" Content="{DynamicResource Browse}"/>
+                <TextBox x:Name="GamePath" Padding="7,5" VerticalContentAlignment="Center"/>
+            </DockPanel>
+        </StackPanel>
+        <StackPanel Grid.Row="2" Margin="0,0,0,10">
+            <DockPanel Margin="0,0,0,10">
+                <Button DockPanel.Dock="Right" Click="BrowseCatalogClick" Content="{DynamicResource OpenCatalog}"/>
+                <TextBlock x:Name="Revision" Text="{DynamicResource NoCatalog}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" Foreground="#465751" />
+            </DockPanel>
+            <StackPanel Orientation="Horizontal">
+                <RadioButton x:Name="RecommendedMode" Content="{DynamicResource Recommended}"
+                             Checked="ModeChanged" Margin="0,0,22,0"/>
+                <RadioButton x:Name="ManualMode" Content="{DynamicResource Manual}" Checked="ModeChanged"/>
+            </StackPanel>
+        </StackPanel>
+        <Border Grid.Row="3" Background="White" BorderBrush="#CBD4CD" BorderThickness="1" CornerRadius="4">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="ModRows" Margin="12"/>
+            </ScrollViewer>
+        </Border>
+        <TextBlock x:Name="Status" Grid.Row="4" Margin="0,12,0,12" TextWrapping="Wrap"
+                   Foreground="#354742" MinHeight="36" AutomationProperties.LiveSetting="Polite"/>
+        <DockPanel Grid.Row="5" LastChildFill="False">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="RemoveButton" Click="RemoveClick" Content="{DynamicResource Remove}"/>
+                <Button x:Name="InstallButton" Click="InstallClick" Background="#234F44" Foreground="White"
+                        FontWeight="SemiBold" Content="{DynamicResource Install}"/>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

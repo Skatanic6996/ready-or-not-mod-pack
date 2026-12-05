@@ -1,0 +1,87 @@
+using System.Collections.Generic;
+using System.Globalization;
+using System.Windows;
+
+namespace RonModpack
+{
+    internal static class UiText
+    {
+        private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
+        private static readonly CultureInfo Ukrainian = CultureInfo.GetCultureInfo("uk-UA");
+
+        private static readonly IReadOnlyDictionary<string, (string English, string Ukrainian)> Strings =
+            new Dictionary<string, (string, string)>
+        {
+            ["Help"] = ("Help", "Довідка"),
+            ["Subtitle"] = ("Modpack Manager", "Менеджер модпаку"),
+            ["GameFolder"] = ("Game folder", "Папка гри"),
+            ["FindSteam"] = ("Find in Steam", "Знайти в Steam"),
+            ["Browse"] = ("Browse", "Огляд"),
+            ["OpenCatalog"] = ("Open catalog", "Відкрити каталог"),
+            ["NoCatalog"] = ("No catalog open", "Каталог ще не відкрито"),
+            ["Recommended"] = ("Recommended pack", "Рекомендована збірка"),
+            ["Manual"] = ("Choose manually", "Вибрати вручну"),
+            ["Remove"] = ("Remove modpack", "Видалити модпак"),
+            ["Install"] = ("Install selected", "Встановити вибране"),
+            ["Language"] = ("Language", "Мова"),
+            ["CatalogInvalid"] = ("Check the catalog revision, descriptions, and ZIP package details.", "Перевірте ревізію каталогу, описи й дані ZIP-пакетів."),
+            ["CatalogIds"] = ("The catalog has duplicate IDs or references unknown recommended mods.", "Каталог має дублікати ID або посилається на невідомі рекомендовані моди."),
+            ["CatalogReferences"] = ("Invalid dependencies or conflicts for “{0}”.", "Некоректні залежності або конфлікти мода «{0}»."),
+            ["CatalogConflict"] = ("The recommended pack contains incompatible mods. {0}", "Рекомендована збірка містить несумісні моди. {0}"),
+            ["MissingMod"] = ("The catalog has no mod with ID “{0}”.", "У каталозі немає мода з ID «{0}»."),
+            ["ModConflict"] = ("“{0}” conflicts with “{1}”.", "«{0}» несумісний із «{1}»."),
+            ["SelectGame"] = ("Select the Ready or Not game folder.", "Виберіть кореневу папку Ready or Not."),
+            ["CheckingPackage"] = ("Checking “{0}”…", "Перевіряємо пакет «{0}»…"),
+            ["ChangedFile"] = ("This modpack file was changed manually: {0}", "Файл модпаку змінено вручну: {0}"),
+            ["ForeignFile"] = ("A file or folder with this name already exists in the game directory: {0}", "У грі вже є сторонній файл або папка з таким іменем: {0}"),
+            ["Applying"] = ("Applying changes…", "Застосовуємо зміни…"),
+            ["RecoveryFailed"] = ("Automatic recovery was interrupted. Backup files: {0}", "Автоматичне відновлення перервано. Резервні файли: {0}"),
+            ["StateCorrupt"] = ("The modpack registry is corrupt.", "Реєстр модпаку пошкоджений."),
+            ["StateInvalid"] = ("The modpack registry contains invalid files.", "Реєстр модпаку містить некоректні файли."),
+            ["HashMismatch"] = ("Archive SHA-256 does not match: {0}", "SHA-256 архіву не збігається: {0}"),
+            ["EmptyArchive"] = ("The archive is empty: {0}", "Архів порожній: {0}"),
+            ["PackagePath"] = ("Invalid path or conflicting file: {0}", "Некоректний шлях або конфлікт файлів: {0}"),
+            ["RedirectedPath"] = ("A file or folder is redirected through a link: {0}", "Папка або файл перенаправляється через посилання: {0}"),
+            ["GameRunning"] = ("Close Ready or Not before changing mods.", "Закрийте Ready or Not перед зміною модів."),
+            ["OpenManifest"] = ("Open manifest.json from a local catalog.", "Відкрийте manifest.json із локального каталогу."),
+            ["SteamNotFound"] = ("No Steam installation found. Use Browse to select the game folder.", "Steam-інсталяцію не знайдено. Виберіть папку через «Огляд»."),
+            ["GameFound"] = ("Game folder found.", "Папку гри знайдено."),
+            ["OpenModCatalog"] = ("Open mod catalog", "Відкрити каталог модів"),
+            ["JsonFilter"] = ("JSON catalog (*.json)|*.json", "Каталог JSON (*.json)|*.json"),
+            ["Revision"] = ("Revision {0}", "Ревізія {0}"),
+            ["Coop"] = ("Co-op: {0}", "Кооп: {0}"),
+            ["ModInfo"] = ("About {0}", "Інформація про {0}"),
+            ["CatalogOpenError"] = ("Could not open the catalog. {0}", "Не вдалося відкрити каталог. {0}"),
+            ["Required"] = (" · required dependency", " · потрібна залежність"),
+            ["Selection"] = ("Mods to install: {0}. Local archives: {1:0.##} MB.", "До встановлення: {0}. Локальні архіви: {1:0.##} МБ."),
+            ["MissingArchives"] = (" Missing archives: {0}. Place them next to the catalog.", " Відсутні архіви: {0}. Покладіть їх поруч із каталогом."),
+            ["Conflicts"] = (" Conflicts: {0}. {1}", " Конфліктів: {0}. {1}"),
+            ["ConfirmRemove"] = ("Remove the files installed by Modpack Manager?", "Видалити файли, встановлені менеджером?"),
+            ["Removed"] = ("Modpack files removed.", "Файли модпаку видалено."),
+            ["Installed"] = ("Mods installed: {0}.", "Встановлено модів: {0}."),
+            ["OperationFailed"] = ("Operation failed. {0}", "Операцію не виконано. {0}"),
+            ["Instructions"] = ("1. Find the game through Steam or Browse.\n2. Open manifest.json. Keep ZIP archives next to it.\n3. Choose the recommended pack or select mods manually. Select ⓘ for details. Required dependencies are added automatically. Change your selection if mods conflict.\n4. Close the game and select Install selected. The new selection replaces the current pack.\n5. Use Remove modpack to remove the files installed by the manager.", "1. Знайдіть гру через Steam або «Огляд».\n2. Відкрийте manifest.json. ZIP-архіви мають бути поруч.\n3. Оберіть рекомендовану збірку або позначте моди вручну. ⓘ відкриває опис. Потрібні залежності додадуться автоматично. У разі конфлікту змініть вибір.\n4. Закрийте гру й натисніть «Встановити вибране». Новий вибір замінить поточний набір.\n5. «Видалити модпак» прибере файли, встановлені менеджером."),
+        };
+
+        internal static bool IsUkrainian { get; private set; }
+
+        internal static string Get(string key, params object[] arguments)
+        {
+            var pair = Strings[key];
+            var text = IsUkrainian ? pair.Ukrainian : pair.English;
+            return arguments.Length == 0 ? text : string.Format(IsUkrainian ? Ukrainian : English, text, arguments);
+        }
+
+        internal static void Apply(ResourceDictionary resources, bool ukrainian)
+        {
+            IsUkrainian = ukrainian;
+            foreach (var key in Strings.Keys)
+            {
+                resources[key] = Get(key);
+            }
+        }
+
+        internal static string CatalogText(string english, string? ukrainian) =>
+            IsUkrainian && !string.IsNullOrWhiteSpace(ukrainian) ? ukrainian : english;
+    }
+}
