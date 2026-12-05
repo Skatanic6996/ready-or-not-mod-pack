@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Media;
 
 namespace RonModpack
 {
@@ -13,6 +16,8 @@ namespace RonModpack
     {
         private readonly Dictionary<Mod, CheckBox> modChecks = new Dictionary<Mod, CheckBox>();
         private readonly Dictionary<Mod, Button> modInfoButtons = new Dictionary<Mod, Button>();
+        private static readonly string[] Categories = { "Weapons", "Maps", "OtherMods" };
+        private const string CreatorUrl = "https://github.com/Skatanic6996";
         private Catalog? activeCatalog;
         private string? catalogDirectory;
         private bool busy;
@@ -52,8 +57,14 @@ namespace RonModpack
             {
                 GamePath.Text = path;
             }
-            Status.Text = path == null ? UiText.Get("SteamNotFound") :
-                UiText.Get("GameFound");
+            if (path == null)
+            {
+                Status.Text = UiText.Get("SteamNotFound");
+            }
+            else if (activeCatalog == null)
+            {
+                Status.Text = UiText.Get("GameFound");
+            }
         }
 
         private void BrowseCatalogClick(object sender, RoutedEventArgs e)
@@ -82,28 +93,27 @@ namespace RonModpack
                 ModRows.Children.Clear();
                 modChecks.Clear();
                 modInfoButtons.Clear();
-                foreach (var mod in catalog.Mods)
+                foreach (var category in Categories)
                 {
-                    var row = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
-                    var details = ModDetails(mod);
-                    var info = new Button { Content = "ⓘ", ToolTip = details, Padding = new Thickness(6, 2, 6, 2) };
-                    System.Windows.Automation.AutomationProperties.SetName(info, UiText.Get("ModInfo", mod.DisplayName));
-                    info.Click += (sender, e) => MessageBox.Show(this, ModDetails(mod), mod.DisplayName);
-                    DockPanel.SetDock(info, Dock.Right);
-                    row.Children.Add(info);
-                    var check = new CheckBox
+                    var group = catalog.Mods.Where(mod => mod.CategoryKey == category).ToArray();
+                    if (group.Length == 0)
                     {
-                        Content = mod.DisplayName + " · " + mod.Version,
-                        VerticalAlignment = VerticalAlignment.Center,
-                        IsChecked = catalog.Recommended.Contains(mod.Id, StringComparer.OrdinalIgnoreCase),
-                        IsEnabled = ManualMode.IsChecked == true
+                        continue;
+                    }
+                    var heading = new TextBlock
+                    {
+                        Margin = new Thickness(4, 8, 4, 6),
+                        FontWeight = FontWeights.SemiBold,
+                        Foreground = (Brush)FindResource("TextSecondary")
                     };
-                    check.Checked += SelectionChanged;
-                    check.Unchecked += SelectionChanged;
-                    row.Children.Add(check);
-                    ModRows.Children.Add(row);
-                    modChecks.Add(mod, check);
-                    modInfoButtons.Add(mod, info);
+                    heading.SetResourceReference(TextBlock.TextProperty, category);
+                    System.Windows.Automation.AutomationProperties.SetHeadingLevel(heading,
+                        System.Windows.Automation.AutomationHeadingLevel.Level2);
+                    ModRows.Children.Add(heading);
+                    foreach (var mod in group)
+                    {
+                        AddModRow(mod, catalog);
+                    }
                 }
                 RecommendedMode.Tag = new HashSet<string>(catalog.Recommended, StringComparer.OrdinalIgnoreCase);
                 ShowSelection();
@@ -112,6 +122,30 @@ namespace RonModpack
             {
                 Status.Text = UiText.Get("CatalogOpenError", error.Message);
             }
+        }
+
+        private void AddModRow(Mod mod, Catalog catalog)
+        {
+            var row = new DockPanel { Margin = new Thickness(4, 0, 4, 6) };
+            var details = ModDetails(mod);
+            var info = new Button { Content = "ⓘ", ToolTip = details, Padding = new Thickness(6, 2, 6, 2) };
+            System.Windows.Automation.AutomationProperties.SetName(info, UiText.Get("ModInfo", mod.DisplayName));
+            info.Click += (sender, e) => MessageBox.Show(this, ModDetails(mod), mod.DisplayName);
+            DockPanel.SetDock(info, Dock.Right);
+            row.Children.Add(info);
+            var check = new CheckBox
+            {
+                Content = mod.DisplayName + " · " + mod.Version,
+                VerticalAlignment = VerticalAlignment.Center,
+                IsChecked = catalog.Recommended.Contains(mod.Id, StringComparer.OrdinalIgnoreCase),
+                IsEnabled = ManualMode.IsChecked == true
+            };
+            check.Checked += SelectionChanged;
+            check.Unchecked += SelectionChanged;
+            row.Children.Add(check);
+            ModRows.Children.Add(row);
+            modChecks.Add(mod, check);
+            modInfoButtons.Add(mod, info);
         }
 
         private void ModeChanged(object sender, RoutedEventArgs e)
@@ -133,6 +167,7 @@ namespace RonModpack
         }
 
         private void SelectionChanged(object sender, RoutedEventArgs e) => ShowSelection();
+        private void GameFolderChanged(object sender, TextChangedEventArgs e) => ShowSelection();
 
         private void LanguageChanged(object sender, SelectionChangedEventArgs e)
         {
@@ -157,8 +192,19 @@ namespace RonModpack
             }
         }
 
-        private static string ModDetails(Mod mod) =>
-            mod.DisplayDescription + Environment.NewLine + UiText.Get("Coop", mod.DisplayCoop);
+        private static string ModDetails(Mod mod)
+        {
+            var lines = new List<string> { mod.DisplayDescription, UiText.Get("Coop", mod.DisplayCoop) };
+            if (!string.IsNullOrWhiteSpace(mod.Group))
+            {
+                lines.Add(UiText.Get("ModKind", mod.Group));
+            }
+            if (mod.InstallPackages.Count > 1)
+            {
+                lines.AddRange(mod.InstallPackages.Select(package => package.Archive));
+            }
+            return string.Join(Environment.NewLine, lines);
+        }
 
         private SelectionPlan? PlanSelection() => activeCatalog?.Plan(
             modChecks.Where(entry => entry.Value.IsChecked == true).Select(entry => entry.Key.Id));
@@ -188,7 +234,8 @@ namespace RonModpack
 
             long bytes = 0;
             int missing = 0;
-            foreach (var archiveName in plan.Mods.Select(mod => mod.Archive).Distinct(StringComparer.OrdinalIgnoreCase))
+            foreach (var archiveName in plan.Mods.SelectMany(mod => mod.InstallPackages)
+                         .Select(package => package.Archive).Distinct(StringComparer.OrdinalIgnoreCase))
             {
                 var archive = new FileInfo(Path.Combine(catalogDirectory, archiveName));
                 if (archive.Exists)
@@ -200,7 +247,8 @@ namespace RonModpack
                     missing++;
                 }
             }
-            InstallButton.IsEnabled = plan.Mods.Count > 0 && missing == 0 && plan.Conflicts.Count == 0;
+            InstallButton.IsEnabled = false;
+            DiskStatus.Text = "";
             Status.Text = UiText.Get("Selection", plan.Mods.Count, bytes / 1048576d);
             if (missing > 0)
             {
@@ -209,6 +257,23 @@ namespace RonModpack
             if (plan.Conflicts.Count > 0)
             {
                 Status.Text += UiText.Get("Conflicts", plan.Conflicts.Count, plan.Conflicts[0]);
+            }
+            if (plan.Mods.Count == 0 || missing > 0 || plan.Conflicts.Count > 0)
+            {
+                return;
+            }
+            try
+            {
+                var estimate = LocalInstaller.Estimate(GamePath.Text.Trim(), catalogDirectory, plan.Mods);
+                DiskStatus.Text = estimate.Shortfall == 0
+                    ? UiText.Get("DiskSummary", estimate.Volume, estimate.Required / 1048576d, estimate.Available / 1048576d)
+                    : UiText.Get("DiskShortfall", estimate.Volume, estimate.Shortfall / 1048576d,
+                        estimate.Required / 1048576d, estimate.Available / 1048576d);
+                InstallButton.IsEnabled = estimate.Shortfall == 0;
+            }
+            catch (Exception error) when (IsExpected(error))
+            {
+                DiskStatus.Text = error.Message;
             }
         }
 
@@ -273,6 +338,42 @@ namespace RonModpack
         private void HelpClick(object sender, RoutedEventArgs e)
         {
             MessageBox.Show(this, UiText.Get("Instructions"), UiText.Get("Help"));
+        }
+
+        private void CreatorClick(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo(CreatorUrl) { UseShellExecute = true });
+            }
+            catch (Exception error) when (error is System.ComponentModel.Win32Exception || error is InvalidOperationException)
+            {
+                MessageBox.Show(this, UiText.Get("LinkFailed"), UiText.Get("About"));
+            }
+        }
+
+        private void AboutClick(object sender, RoutedEventArgs e)
+        {
+            var foreground = (Brush)FindResource("TextPrimary");
+            var panel = new StackPanel { Margin = new Thickness(24) };
+            panel.Children.Add(new TextBlock
+            {
+                Text = Title, FontSize = 20, FontWeight = FontWeights.SemiBold, Foreground = foreground
+            });
+            panel.Children.Add(new TextBlock
+            {
+                Text = UiText.Get("AboutText"), TextWrapping = TextWrapping.Wrap, Foreground = foreground,
+                Margin = new Thickness(0, 12, 0, 12)
+            });
+            var link = new Hyperlink(new Run("by Skatanic6996")) { Foreground = (Brush)FindResource("TextLink") };
+            link.Click += CreatorClick;
+            panel.Children.Add(new TextBlock(link));
+            new Window
+            {
+                Owner = this, Title = UiText.Get("About"), Width = 450, SizeToContent = SizeToContent.Height,
+                ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Background = (Brush)FindResource("Panel"), Content = panel
+            }.ShowDialog();
         }
     }
 }

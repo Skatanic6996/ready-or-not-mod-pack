@@ -23,7 +23,12 @@ try {
     $files = [ordered]@{
         'RonModpack.exe' = $exe
         'README.txt' = (Join-Path $PSScriptRoot 'Release-README.txt')
-        'New-DemoCatalog.ps1' = (Join-Path $PSScriptRoot 'New-DemoCatalog.ps1')
+        'scripts/New-DemoCatalog.ps1' = (Join-Path $PSScriptRoot 'New-DemoCatalog.ps1')
+        'scripts/Build-LocalCatalog.ps1' = (Join-Path $PSScriptRoot 'Build-LocalCatalog.ps1')
+        'AGENTS.md' = (Join-Path $PSScriptRoot '../AGENTS.md')
+        'docs/Customize-Modpack.md' = (Join-Path $PSScriptRoot '../docs/Customize-Modpack.md')
+        'examples/manifest.json' = (Join-Path $PSScriptRoot '../examples/manifest.json')
+        'examples/recommended.json' = (Join-Path $PSScriptRoot '../examples/recommended.json')
         'licenses/dotnet/LICENSE.txt' = (Join-Path $DotnetRoot 'LICENSE.txt')
         'licenses/dotnet/ThirdPartyNotices.txt' = (Join-Path $DotnetRoot 'ThirdPartyNotices.txt')
     }

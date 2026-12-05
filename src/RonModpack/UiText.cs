@@ -13,6 +13,18 @@ namespace RonModpack
             new Dictionary<string, (string, string)>
         {
             ["Help"] = ("Help", "Довідка"),
+            ["About"] = ("About", "Про програму"),
+            ["AboutText"] = ("Install a shared Ready or Not modpack or choose your own mods.", "Встановлюйте спільний модпак Ready or Not або вибирайте власні моди."),
+            ["Weapons"] = ("Weapons", "Зброя"),
+            ["Maps"] = ("Maps", "Мапи"),
+            ["OtherMods"] = ("Other mods", "Інші моди"),
+            ["ModKind"] = ("Type: {0}", "Тип: {0}"),
+            ["DiskSummary"] = ("{0} · peak needed: {1:0.##} MiB · available: {2:0.##} MiB", "{0} · потрібно на піку: {1:0.##} МіБ · доступно: {2:0.##} МіБ"),
+            ["DiskShortfall"] = ("Not enough space on {0}: {1:0.##} MiB short (need {2:0.##} MiB; available {3:0.##} MiB).", "Замало місця на {0}: бракує {1:0.##} МіБ (потрібно {2:0.##} МіБ, доступно {3:0.##} МіБ)."),
+            ["DiskUnavailable"] = ("Could not read available space on {0}.", "Не вдалося перевірити вільне місце на {0}."),
+            ["DiskFilled"] = ("The drive {0} ran out of space. Free some space and try again.", "На диску {0} закінчилося місце. Звільніть його і повторіть спробу."),
+            ["ArchiveSizeInvalid"] = ("The ZIP entries do not match the uncompressed size estimate.", "Розмір файлів у ZIP не збігається з оцінкою розпакування."),
+            ["LinkFailed"] = ("Could not open GitHub in the default browser.", "Не вдалося відкрити GitHub у браузері."),
             ["Subtitle"] = ("Modpack Manager", "Менеджер модпаку"),
             ["GameFolder"] = ("Game folder", "Папка гри"),
             ["FindSteam"] = ("Find in Steam", "Знайти в Steam"),

@@ -1,0 +1,105 @@
+{
+  "revision": "demo-4",
+  "recommended": [
+    "demo-weapon",
+    "demo-map",
+    "demo-voice"
+  ],
+  "mods": [
+    {
+      "id": "demo-weapon",
+      "name": "Demo weapon",
+      "nameUk": "Демо зброя",
+      "category": "weapons",
+      "requires": [
+        "demo-tools"
+      ],
+      "packages": [
+        {
+          "archive": "demo-weapon-main.zip",
+          "target": "paks"
+        },
+        {
+          "archive": "demo-weapon-assets.zip",
+          "target": "paks"
+        }
+      ],
+      "version": "1.0",
+      "description": "Synthetic package for testing in an isolated directory.",
+      "descriptionUk": "Тестовий пакет для перевірки в окремій папці.",
+      "coop": "Demo",
+      "coopUk": "Демонстрація"
+    },
+    {
+      "id": "demo-map",
+      "name": "Demo map",
+      "nameUk": "Демо мапа",
+      "category": "maps",
+      "conflicts": [
+        "demo-alternative"
+      ],
+      "packages": [
+        {
+          "archive": "demo-map.zip",
+          "target": "paks"
+        }
+      ],
+      "version": "1.0",
+      "description": "Synthetic package for testing in an isolated directory.",
+      "descriptionUk": "Тестовий пакет для перевірки в окремій папці.",
+      "coop": "Demo",
+      "coopUk": "Демонстрація"
+    },
+    {
+      "id": "demo-tools",
+      "name": "Demo shared files",
+      "nameUk": "Демо спільні файли",
+      "category": "other",
+      "packages": [
+        {
+          "archive": "demo-tools.zip",
+          "target": "paks"
+        }
+      ],
+      "version": "1.0",
+      "description": "Synthetic package for testing in an isolated directory.",
+      "descriptionUk": "Тестовий пакет для перевірки в окремій папці.",
+      "coop": "Demo",
+      "coopUk": "Демонстрація"
+    },
+    {
+      "id": "demo-voice",
+      "name": "Demo voice",
+      "nameUk": "Демо голос",
+      "category": "other",
+      "packages": [
+        {
+          "archive": "demo-voice.zip",
+          "target": "voice"
+        }
+      ],
+      "version": "1.0",
+      "description": "Synthetic package for testing in an isolated directory.",
+      "descriptionUk": "Тестовий пакет для перевірки в окремій папці.",
+      "coop": "Demo",
+      "coopUk": "Демонстрація"
+    },
+    {
+      "id": "demo-alternative",
+      "name": "Demo alternative map",
+      "nameUk": "Демо альтернативна мапа",
+      "category": "maps",
+      "packages": [
+        {
+          "archive": "demo-alternative.zip",
+          "target": "paks"
+        }
+      ],
+      "version": "1.0",
+      "description": "Synthetic package for testing in an isolated directory.",
+      "descriptionUk": "Тестовий пакет для перевірки в окремій папці.",
+      "coop": "Demo",
+      "coopUk": "Демонстрація"
+    }
+  ]
+}

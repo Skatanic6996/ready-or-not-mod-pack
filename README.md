@@ -1,5 +1,7 @@
 # Ready or Not Modpack Manager
 
+by [Skatanic6996](https://github.com/Skatanic6996)
+
 A Windows tool for installing the same Ready or Not mod setup across a co-op group. Open a shared catalog, apply its recommended pack or pick individual mods, and see missing archives, dependencies and conflicts before changing the game folder.
 
 [Download the Windows preview](https://github.com/Skatanic6996/ready-or-not-mod-pack/releases) · [Try the demo](#try-it-without-changing-your-game) · [Build from source](#build-from-source)
@@ -16,7 +18,8 @@ The manager turns that list into a **versioned catalog**. One person decides wha
 | --- | --- |
 | Recommended pack and manual selection | Apply the catalog author's recommended setup, or pick mods one at a time. |
 | Dependency and conflict checks | Includes required mods automatically and blocks combinations the catalog marks as incompatible. |
-| Archive verification | Checks each local ZIP against its expected SHA-256 hash before installing it. |
+| Archive and space checks | Checks each required ZIP against its SHA-256 hash and checks peak free space while preparing and installing the selection. |
+| Categories and install targets | Groups Weapons, Maps and Other mods. Supports multipart packages in the Paks folder and voice archives under `Content/VO_MOD`. |
 | Steam detection | Looks for the Steam installation and offers a manual folder picker. |
 | Managed installation and removal | Tracks files it installs, reports collisions with other files, and removes its own files. |
 | English and Ukrainian | Starts in English. The language menu beside **Help** switches the interface without clearing your selection. |
@@ -31,16 +34,16 @@ The manager turns that list into a **versioned catalog**. One person decides wha
 
 ### Try it without changing your game
 
-The release ZIP includes `New-DemoCatalog.ps1`. Run it in PowerShell 7 and use the `FakeGame` and `Manifest` paths it prints. The demo uses test fixtures in a separate directory. Try selecting both demo mods to see how the conflict check works.
+The release ZIP includes `scripts/New-DemoCatalog.ps1`. Run it in PowerShell 7 and use the `FakeGame` and `Manifest` paths it prints. The demo uses test fixtures in a separate directory. Try selecting both demo maps to see how the conflict check works.
 
 ## Create a catalog
 
-Start with the demo-generated `manifest.json`. Set `revision` to the catalog revision, list the recommended mod IDs in `recommended`, and describe each package in `mods`.
+The included [recommended selection](examples/recommended.json) reflects [Skatanic6996’s personal taste](https://github.com/Skatanic6996). The manager is designed for building and sharing your own modpacks. Use the [customization guide](docs/Customize-Modpack.md) to adapt the recommendation or start with the small [example recipe](examples/manifest.json). [AGENTS.md](AGENTS.md) covers local editing and verification for agents.
 
-- Required mod fields are `id`, `name`, `version`, `description`, `coop`, `archive` and `sha256`.
+- Required mod fields are `id`, `name`, `version`, `description`, `coop` and the package data in `packages`. Legacy catalogs with flat `archive` and `sha256` fields still load.
 - Use `requires` and `conflicts` for lists of related mod IDs. Declare a conflict in either mod.
 - Use `nameUk`, `descriptionUk` and `coopUk` for optional Ukrainian catalog text.
-- Place supported game packages (`.pak`, `.utoc`, `.ucas` or `.sig`) at the root of each ZIP. Get the hash with `Get-FileHash -Algorithm SHA256 -LiteralPath .\mod.zip`.
+- Place supported Paks files at the root of a Paks ZIP. For voice packages, keep the `VO_MOD` tree inside the ZIP. Use `scripts/Build-LocalCatalog.ps1` to compute hashes from your local files.
 
 ## Preview scope
 
@@ -61,3 +64,5 @@ dotnet publish .\src\RonModpack\RonModpack.csproj -c Release -r win-x64 --self-c
 ~~~
 
 Found a setup problem? [Open an issue](https://github.com/Skatanic6996/ready-or-not-mod-pack/issues) with your game version, catalog revision and the error message.
+
+The small glow stick in the installer artwork is a nod to “Chemlight out!” in the Ready or Not community. [Reddit thread](https://www.reddit.com/r/ReadyOrNotGame/comments/1ik7rd2) · [Steam Community discussion](https://steamcommunity.com/app/1144200/discussions/0/4035852333641167271/).

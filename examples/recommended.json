@@ -1,0 +1,478 @@
+{
+  "revision": "skatanic-recommended-1",
+  "author": "Skatanic6996",
+  "authorUrl": "https://github.com/Skatanic6996",
+  "recommended": [
+    "nexus-9027",
+    "nexus-5694",
+    "nexus-6460",
+    "nexus-6123",
+    "nexus-8458",
+    "nexus-8090",
+    "nexus-6606",
+    "nexus-7615",
+    "nexus-6360",
+    "nexus-6825",
+    "nexus-7499",
+    "nexus-5933",
+    "nexus-3311",
+    "nexus-3234",
+    "nexus-6922",
+    "nexus-7795",
+    "nexus-4807",
+    "nexus-7636",
+    "nexus-7879",
+    "nexus-5160",
+    "nexus-7107",
+    "nexus-6939",
+    "nexus-3072",
+    "nexus-6599",
+    "nexus-7273",
+    "nexus-6942"
+  ],
+  "mods": [
+    {
+      "id": "nexus-9027",
+      "name": "Weapon Memory",
+      "version": "local",
+      "category": "other",
+      "group": "Gameplay / quality of life",
+      "description": "Restores saved weapon settings when weapons are drawn.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/9027?tab=files",
+      "packages": [
+        {
+          "archive": "9027.zip",
+          "target": "paks"
+        }
+      ]
+    },
+    {
+      "id": "nexus-5694",
+      "name": "Noveske Navy Rifle",
+      "version": "local",
+      "category": "weapons",
+      "group": "Rifles",
+      "description": "Adds the Noveske rifle.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/5694?tab=files",
+      "packages": [
+        {
+          "archive": "5694.zip",
+          "target": "paks"
+        }
+      ]
+    },
+    {
+      "id": "nexus-6460",
+      "name": "FN SCAR MREX MK2",
+      "version": "local",
+      "category": "weapons",
+      "group": "Rifles",
+      "description": "Adds SCAR-L and SCAR-H variants.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/6460?tab=files",
+      "requires": [
+        "nexus-5933"
+      ],
+      "packages": [
+        {
+          "archive": "6460.zip",
+          "target": "paks"
+        }
+      ]
+    },
+    {
+      "id": "nexus-6123",
+      "name": "More Slots",
+      "version": "local",
+      "category": "other",
+      "group": "Gameplay / loadout",
+      "description": "Increases loadout slots. Choose one slot-count variant.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/6123?tab=files",
+      "packages": [
+        {
+          "archive": "6123.zip",
+          "target": "paks"
+        }
+      ]
+    },
+    {
+      "id": "nexus-8458",
+      "name": "SPO – SBU Reskin",
+      "version": "local",
+      "category": "other",
+      "group": "Outfits",
+      "description": "Adds an SBU-inspired uniform reskin.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/8458?tab=files",
+      "packages": [
+        {
+          "archive": "8458.zip",
+          "target": "paks"
+        }
+      ]
+    },
+    {
+      "id": "nexus-8090",
+      "name": "911 FIGUEROA",
+      "version": "local",
+      "category": "maps",
+      "group": "Missions",
+      "description": "A custom subway-station mission.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/8090?tab=files",
+      "packages": [
+        {
+          "archive": "8090.zip",
+          "target": "paks"
+        }
+      ]
+    },
+    {
+      "id": "nexus-6606",
+      "name": "Tactical Balaclava Mask Pack",
+      "version": "local",
+      "category": "other",
+      "group": "Outfits",
+      "description": "Adds balaclava variants.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/6606?tab=files",
+      "packages": [
+        {
+          "archive": "6606.zip",
+          "target": "paks"
+        }
+      ]
+    },
+    {
+      "id": "nexus-7615",
+      "name": "Fast Score Screen",
+      "version": "local",
+      "category": "other",
+      "group": "Gameplay / quality of life",
+      "description": "Shortens the score screen flow.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/7615?tab=files",
+      "packages": [
+        {
+          "archive": "7615.zip",
+          "target": "paks"
+        }
+      ]
+    },
+    {
+      "id": "nexus-6360",
+      "name": "Rico’s Immersive T.O.C.",
+      "version": "local",
+      "category": "other",
+      "group": "Voice / audio",
+      "description": "Replaces dispatch radio audio.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/6360?tab=files",
+      "packages": [
+        {
+          "archive": "6360.zip",
+          "target": "voice"
+        }
+      ]
+    },
+    {
+      "id": "nexus-6825",
+      "name": "Vulcan (Malyuk)",
+      "version": "local",
+      "category": "weapons",
+      "group": "Rifles",
+      "description": "Adds the Vulcan rifle.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/6825?tab=files",
+      "requires": [
+        "nexus-5933"
+      ],
+      "packages": [
+        {
+          "archive": "6825.zip",
+          "target": "paks"
+        }
+      ]
+    },
+    {
+      "id": "nexus-7499",
+      "name": "RE9 Clatter Carbine",
+      "version": "local",
+      "category": "weapons",
+      "group": "Rifles",
+      "description": "Adds the Clatter Carbine and requires EAA with its two main files.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/7499?tab=files",
+      "packages": [
+        {
+          "archive": "7499.zip",
+          "target": "paks"
+        }
+      ],
+      "requires": [
+        "nexus-5933"
+      ]
+    },
+    {
+      "id": "nexus-5933",
+      "name": "ExsaitX’s Attachment Armory",
+      "version": "local",
+      "category": "other",
+      "group": "Libraries / loaders",
+      "description": "Shared attachment pack. Requires blueprints and assets.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/5933?tab=files",
+      "packages": [
+        {
+          "archive": "5933-blueprints.zip",
+          "target": "paks",
+          "label": "Blueprints"
+        },
+        {
+          "archive": "5933-assets.zip",
+          "target": "paks",
+          "label": "Assets"
+        }
+      ]
+    },
+    {
+      "id": "nexus-3311",
+      "name": "Visceral Blood",
+      "version": "local",
+      "category": "other",
+      "group": "Effects",
+      "description": "Changes the visual blood effects.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/3311?tab=files",
+      "packages": [
+        {
+          "archive": "3311.zip",
+          "target": "paks"
+        }
+      ]
+    },
+    {
+      "id": "nexus-3234",
+      "name": "No Mercy for Terrorists – Relaxed ROE",
+      "version": "local",
+      "category": "other",
+      "group": "Gameplay / scoring",
+      "description": "Changes in-game rules-of-engagement scoring.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/3234?tab=files",
+      "packages": [
+        {
+          "archive": "3234.zip",
+          "target": "paks"
+        }
+      ]
+    },
+    {
+      "id": "nexus-6922",
+      "name": "WeaponAttachmentsLoader",
+      "version": "local",
+      "category": "other",
+      "group": "Libraries / loaders",
+      "description": "Loads weapon attachment definitions.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/6922?tab=files",
+      "packages": [
+        {
+          "archive": "6922.zip",
+          "target": "paks"
+        }
+      ]
+    },
+    {
+      "id": "nexus-7795",
+      "name": "MW2022 Kastov 762 / AK103",
+      "version": "local",
+      "category": "weapons",
+      "group": "Rifles",
+      "description": "Adds the Kastov 762 and attachments.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/7795?tab=files",
+      "packages": [
+        {
+          "archive": "7795.zip",
+          "target": "paks"
+        }
+      ],
+      "requires": [
+        "nexus-6922"
+      ]
+    },
+    {
+      "id": "nexus-4807",
+      "name": "Maple Valley Highschool",
+      "version": "local",
+      "category": "maps",
+      "group": "Missions",
+      "description": "A custom school map.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/4807?tab=files",
+      "packages": [
+        {
+          "archive": "4807.zip",
+          "target": "paks"
+        }
+      ]
+    },
+    {
+      "id": "nexus-7636",
+      "name": "LSSD SEB Engraved S2011-P",
+      "version": "local",
+      "category": "weapons",
+      "group": "Sidearm reskins",
+      "description": "Changes the S2011-P weapon finish.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/7636?tab=files",
+      "packages": [
+        {
+          "archive": "7636.zip",
+          "target": "paks"
+        }
+      ]
+    },
+    {
+      "id": "nexus-7879",
+      "name": "UDM CCB",
+      "version": "local",
+      "category": "weapons",
+      "group": "Weapons",
+      "description": "Weapon pack by Swan and XK591.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/7879?tab=files",
+      "packages": [
+        {
+          "archive": "7879.zip",
+          "target": "paks"
+        }
+      ]
+    },
+    {
+      "id": "nexus-5160",
+      "name": "Old Farm (2021)",
+      "version": "local",
+      "category": "maps",
+      "group": "Missions",
+      "description": "Recreates the early-access farm in day and night variants.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/5160?tab=files",
+      "packages": [
+        {
+          "archive": "5160.zip",
+          "target": "paks"
+        }
+      ]
+    },
+    {
+      "id": "nexus-7107",
+      "name": "Calderone Seafood Palace",
+      "version": "local",
+      "category": "maps",
+      "group": "Missions",
+      "description": "A custom restaurant and marina mission.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/7107?tab=files",
+      "packages": [
+        {
+          "archive": "7107.zip",
+          "target": "paks"
+        }
+      ]
+    },
+    {
+      "id": "nexus-6939",
+      "name": "CMMG MK47",
+      "version": "local",
+      "category": "weapons",
+      "group": "Rifles",
+      "description": "Adds MK47 and MK74 variants compatible with EAA.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/6939?tab=files",
+      "requires": [
+        "nexus-5933"
+      ],
+      "packages": [
+        {
+          "archive": "6939.zip",
+          "target": "paks"
+        }
+      ]
+    },
+    {
+      "id": "nexus-3072",
+      "name": "Hell Comes to the Hills",
+      "version": "local",
+      "category": "maps",
+      "group": "Missions",
+      "description": "A custom residential mission.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/3072?tab=files",
+      "packages": [
+        {
+          "archive": "3072.zip",
+          "target": "paks"
+        }
+      ]
+    },
+    {
+      "id": "nexus-6599",
+      "name": "Attachment Library",
+      "version": "local",
+      "category": "other",
+      "group": "Libraries / loaders",
+      "description": "A shared attachment library. Both parts are required.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/6599?tab=files",
+      "packages": [
+        {
+          "archive": "6599-part-1.zip",
+          "target": "paks",
+          "label": "Attachment Library PART 1"
+        },
+        {
+          "archive": "6599-part-2.zip",
+          "target": "paks",
+          "label": "Attachment Library PART 2"
+        }
+      ]
+    },
+    {
+      "id": "nexus-7273",
+      "name": "QJB-201 LMG",
+      "version": "local",
+      "category": "weapons",
+      "group": "Machine guns",
+      "description": "Adds the QJB-201.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/7273?tab=files",
+      "packages": [
+        {
+          "archive": "7273.zip",
+          "target": "paks"
+        }
+      ]
+    },
+    {
+      "id": "nexus-6942",
+      "name": "Realistic Civilian Behavior",
+      "version": "local",
+      "category": "other",
+      "group": "Gameplay / AI",
+      "description": "Changes civilian surrender behaviour.",
+      "coop": "Check the exact version and co-op requirements with your group.",
+      "sourceUrl": "https://www.nexusmods.com/readyornot/mods/6942?tab=files",
+      "packages": [
+        {
+          "archive": "6942.zip",
+          "target": "paks"
+        }
+      ]
+    }
+  ]
+}

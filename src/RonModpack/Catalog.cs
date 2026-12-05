@@ -21,8 +21,9 @@ namespace RonModpack
                 catalog.Mods.Any(mod => mod == null || string.IsNullOrWhiteSpace(mod.Id) ||
                     string.IsNullOrWhiteSpace(mod.Name) || string.IsNullOrWhiteSpace(mod.Description) ||
                     string.IsNullOrWhiteSpace(mod.Coop) || string.IsNullOrWhiteSpace(mod.Version) ||
-                    !IsSimpleName(mod.Archive) || !mod.Archive.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ||
-                    !IsHash(mod.Sha256)))
+                    mod.InstallPackages.Count == 0 || mod.InstallPackages.Any(package => package == null ||
+                        !IsSimpleName(package.Archive) || !package.Archive.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ||
+                        !IsHash(package.Sha256) || package.Target is not ("paks" or "voice"))))
             {
                 throw new InvalidDataException(UiText.Get("CatalogInvalid"));
             }
@@ -113,16 +114,36 @@ namespace RonModpack
         public string Version { get; set; } = "";
         public string Description { get; set; } = "";
         public string Coop { get; set; } = "";
+        public string? Category { get; set; }
+        public string? Group { get; set; }
         public string? NameUk { get; set; }
         public string? DescriptionUk { get; set; }
         public string? CoopUk { get; set; }
         public string Archive { get; set; } = "";
         public string Sha256 { get; set; } = "";
+        public List<ModPackage>? Packages { get; set; }
+        public string? SourceUrl { get; set; }
         public List<string> Requires { get; set; } = new List<string>();
         public List<string> Conflicts { get; set; } = new List<string>();
         internal string DisplayName => UiText.CatalogText(Name, NameUk);
         internal string DisplayDescription => UiText.CatalogText(Description, DescriptionUk);
         internal string DisplayCoop => UiText.CatalogText(Coop, CoopUk);
+        internal string CategoryKey => Category?.Trim().ToLowerInvariant() switch
+        {
+            "weapons" => "Weapons",
+            "maps" => "Maps",
+            _ => "OtherMods"
+        };
+        internal IReadOnlyList<ModPackage> InstallPackages => Packages ??
+            (IReadOnlyList<ModPackage>)new[] { new ModPackage { Archive = Archive, Sha256 = Sha256 } };
+    }
+
+    public sealed class ModPackage
+    {
+        public string Archive { get; set; } = "";
+        public string Sha256 { get; set; } = "";
+        public string Target { get; set; } = "paks";
+        public string? Label { get; set; }
     }
 
     public sealed class SelectionPlan

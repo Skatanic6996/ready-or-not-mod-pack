@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - docs/releases/v0.1.0-preview.1.md
+      - docs/releases/v0.1.0-preview.2.md
     tags:
       - 'v*'
   workflow_dispatch:
@@ -53,7 +53,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.1.0-preview.1' }}
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.1.0-preview.2' }}
           RELEASE_REF_TYPE: ${{ github.ref_type }}
         run: |
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
